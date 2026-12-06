@@ -4,6 +4,14 @@ Ein Drei-gewinnt-Spiel aus dem **kiki.bros.bot**-Projekt mit Kiki, Mick, Joti un
 
 👉 **Jetzt spielen:** https://theopoula88.github.io/dreigewinnt-biskoti/
 
+## Als App installieren
+
+Das Spiel ist eine **Web-App (PWA)**: Man kann es wie eine App installieren, es bekommt ein eigenes Symbol und läuft auch ohne Internet.
+
+- **Laptop (Chrome oder Edge):** Seite öffnen → rechts in der Adressleiste auf das Symbol **„App installieren“** klicken
+- **Android-Handy (Chrome):** Seite öffnen → Menü ⋮ → **„App installieren“** oder „Zum Startbildschirm hinzufügen“
+- **iPhone/iPad (Safari):** Seite öffnen → Teilen-Knopf □↑ → **„Zum Home-Bildschirm“**
+
 ## Die Geschichte
 
 In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit dabei ist Biskoti, ihr kleiner Roboter mit Kopfhörern und Lorbeerkranz. Für die Lernpause wollte er Kekse backen – aber nach seinem Update spielt sein Backprogramm verrückt!
@@ -50,7 +58,8 @@ Jede Runde hat **30 Züge**. Die Ziele wechseln: Kekse einer Sorte sammeln, zwei
 - Kekse, Muffins und Torte sind als SVG direkt im Code gezeichnet
 - Musik und Geräusche erzeugt der Browser selbst (Web Audio API) – keine Musikdateien nötig
 - Streusel-Regen mit Canvas
-- Bilder im WebP-Format, veröffentlicht mit GitHub Pages
+- Bilder im WebP- und JPG-Format, veröffentlicht mit GitHub Pages
+- Web-App: `manifest.webmanifest` (Name, Symbol, Farben) und `sw.js` (Service Worker für den Offline-Speicher)
 
 ## Dateien
 
