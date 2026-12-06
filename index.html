@@ -10,58 +10,168 @@
     color-scheme: light;
     --lila: #6a3fd8;
     --blau: #2563eb;
+    --rosa: #ff6fb1;
     --nacht: #16124a;
     --hell: #eef2ff;
     --tinte: #1b1640;
+    --gold: #ffc531;
   }
   * { box-sizing: border-box; min-width: 0; }
   body {
     margin: 0; min-height: 100vh;
     font-family: "Segoe UI", system-ui, sans-serif; color: var(--tinte);
-    background: linear-gradient(160deg, #f3efff 0%, #e3edff 100%);
+    /* Hintergrund: weicher Verlauf mit kleinen bunten Streuseln */
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg opacity='.35'%3E%3Crect x='10' y='14' width='9' height='3' rx='1.5' fill='%23ff6fb1' transform='rotate(30 14 15)'/%3E%3Crect x='70' y='20' width='9' height='3' rx='1.5' fill='%232563eb' transform='rotate(-40 74 21)'/%3E%3Crect x='40' y='60' width='9' height='3' rx='1.5' fill='%23ffc531' transform='rotate(70 44 61)'/%3E%3Crect x='95' y='80' width='9' height='3' rx='1.5' fill='%236a3fd8' transform='rotate(15 99 81)'/%3E%3Crect x='20' y='95' width='9' height='3' rx='1.5' fill='%232fb344' transform='rotate(-20 24 96)'/%3E%3Ccircle cx='60' cy='100' r='2' fill='%23ff8c1a'/%3E%3Ccircle cx='100' cy='45' r='2' fill='%23ff6fb1'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(160deg, #fdf0ff 0%, #ece6ff 45%, #e0ecff 100%);
+    background-attachment: fixed;
     display: flex; flex-direction: column; align-items: center;
     padding: 18px 12px 32px;
   }
-  h1 { margin: 0; font-size: 1.8rem; color: var(--lila); }
+  h1 { margin: 0; font-size: 1.9rem; color: var(--lila); letter-spacing: .5px;
+       text-shadow: 0 2px 0 #fff, 0 4px 12px rgba(106, 63, 216, .25); }
   .untertitel { margin: 2px 0 14px; opacity: .75; }
+  [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
-  /* ---------- Anzeige oben: Kapitel, Ziel, Züge, Punkte ---------- */
-  .hud {
-    width: min(94vw, 480px); display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 8px; margin-bottom: 10px;
+  button.k {
+    border: none; border-radius: 999px; padding: 10px 20px; font-size: 1rem; font-weight: 700;
+    cursor: pointer; color: white; min-height: 44px;
+    background: linear-gradient(180deg, #4f86ff, var(--blau));
+    box-shadow: 0 4px 0 #1d4bc0, 0 6px 14px rgba(37, 99, 235, .3);
+    transition: transform .1s ease;
   }
+  button.k:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d4bc0; }
+  button.k.zweit { background: white; color: var(--blau); box-shadow: 0 4px 0 #c7d5ff; }
+  button.k.rosa { background: linear-gradient(180deg, #ff8cc4, #f0559c); box-shadow: 0 4px 0 #c43878, 0 6px 14px rgba(240, 85, 156, .3); }
+
+  /* ---------- Karte mit allen Runden ---------- */
+  .karte-screen { width: min(96vw, 520px); }
+  .kapitel-kopf {
+    position: relative; border-radius: 20px; overflow: hidden; color: white;
+    box-shadow: 0 8px 24px rgba(60, 40, 140, .25); margin-bottom: 12px;
+    aspect-ratio: 16 / 8; background: linear-gradient(160deg, #241a6b, #4b2fb8);
+  }
+  .kapitel-kopf img.banner { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kapitel-kopf .nacht { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: radial-gradient(circle at 75% 25%, #fff6c9 0 6%, transparent 7%),
+                radial-gradient(circle at 20% 30%, #fff 0 .6%, transparent 1%), radial-gradient(circle at 40% 15%, #fff 0 .5%, transparent 1%),
+                radial-gradient(circle at 60% 40%, #fff 0 .5%, transparent 1%), radial-gradient(circle at 88% 60%, #fff 0 .6%, transparent 1%),
+                radial-gradient(circle at 10% 70%, #fff 0 .5%, transparent 1%), linear-gradient(180deg, #120d45, #3b2a9e); }
+  .kapitel-kopf .nacht img { width: 22%; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,255,255,.3), 0 0 30px rgba(130, 170, 255, .7); }
+  .kapitel-kopf .titel {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 56px 10px;
+    background: linear-gradient(transparent, rgba(22, 18, 74, .85)); text-align: center;
+  }
+  .kapitel-kopf .titel small { display: block; opacity: .85; font-size: .8rem; }
+  .kapitel-kopf .titel b { font-size: 1.2rem; }
+  .pfeil {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%;
+    border: none; background: rgba(255,255,255,.9); color: var(--lila); font-size: 1.4rem; font-weight: 800; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,.25);
+  }
+  .pfeil:disabled { opacity: .35; cursor: default; }
+  .pfeil.links { left: 8px; } .pfeil.rechts { right: 8px; }
+  .kapitel-info { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 2px 10px; font-weight: 600; }
+  .kapitel-info button { padding: 6px 14px; min-height: 36px; font-size: .9rem; }
+  .level-gitter { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .level {
+    aspect-ratio: 1; border: none; border-radius: 14px; cursor: pointer; font-weight: 800; font-size: 1rem;
+    color: white; background: linear-gradient(180deg, #9a7bff, var(--lila)); box-shadow: 0 3px 0 #4a28a8;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; line-height: 1.1;
+  }
+  .level .st { font-size: .55rem; letter-spacing: -1px; color: var(--gold); }
+  .level.zu { background: #d9d4ee; color: #9b94bf; box-shadow: 0 3px 0 #bdb6dc; cursor: default; }
+  .level.aktuell { background: linear-gradient(180deg, #ff9fd0, var(--rosa)); box-shadow: 0 3px 0 #c43878; animation: puls 1.4s ease-in-out infinite; }
+  @keyframes puls { 50% { transform: scale(1.1); } }
+  .gesamt { text-align: center; margin-top: 12px; font-weight: 600; opacity: .8; }
+
+  /* ---------- Spiel-Bildschirm ---------- */
+  .spiel-screen { width: min(94vw, 480px); display: flex; flex-direction: column; align-items: center; }
+  .kapitel-zeile { width: 100%; font-weight: 700; margin-bottom: 8px; text-align: center; color: var(--lila); }
+  .hud { width: 100%; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
   .kasten {
     background: white; border-radius: 14px; padding: 8px 10px; text-align: center;
     box-shadow: 0 3px 10px rgba(60, 40, 140, .1);
   }
   .kasten small { display: block; font-size: .75rem; opacity: .7; }
   .kasten b { font-size: 1.25rem; }
-  .ziel-inhalt { display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .ziel-inhalt .symbol.mini { width: 30px; height: 30px; }
-  .kapitel-zeile { width: min(94vw, 480px); font-weight: 600; margin-bottom: 8px; text-align: center; }
+  .ziel-inhalt { display: flex; align-items: center; justify-content: center; gap: 4px 8px; flex-wrap: wrap; }
+  .ziel-inhalt span { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; }
+  .ziel-inhalt .symbol.mini { width: 28px; height: 28px; }
+  .ziel-inhalt .ok { color: #22a04b; }
+  .glasur-mini { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(160deg, #ffd1ea, #ff9fcf); display: inline-block; }
+
+  /* Figur mit Sprechblase */
+  .sprecher { width: 100%; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; min-height: 52px; }
+  .sprecher img { width: 50px; height: 50px; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,.2); flex: none; }
+  .blase {
+    position: relative; background: white; border-radius: 16px; padding: 8px 14px; font-weight: 600;
+    box-shadow: 0 3px 10px rgba(60, 40, 140, .12);
+  }
+  .blase::before { content: ""; position: absolute; left: -7px; top: 50%; margin-top: -7px;
+    border: 7px solid transparent; border-left: 0; border-right-color: white; }
+  .blase.neu { animation: blubb .35s ease-out; }
+  @keyframes blubb { 0% { transform: scale(.8); } 70% { transform: scale(1.06); } }
 
   /* ---------- Spielfeld ---------- */
   .brett {
-    position: relative; width: min(94vw, 480px); aspect-ratio: 1;
-    background: var(--lila); border-radius: 18px; padding: 6px;
-    box-shadow: 0 8px 24px rgba(60, 40, 140, .3); touch-action: none; user-select: none;
+    position: relative; width: 100%; aspect-ratio: 1;
+    background: linear-gradient(160deg, #8b63ff, var(--lila) 60%, #5130b8); border-radius: 20px; padding: 6px;
+    box-shadow: 0 8px 24px rgba(60, 40, 140, .3), inset 0 2px 0 rgba(255,255,255,.3); touch-action: none; user-select: none;
   }
-  .innen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 12px;
-           background: repeating-conic-gradient(#e9e4ff 0 25%, #f4f1ff 0 50%) 0 0 / 25% 25%; }
+  .innen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 14px;
+           background: repeating-conic-gradient(#efe9ff 0 25%, #f8f5ff 0 50%) 0 0 / 25% 25%; }
+  .glasur {
+    position: absolute; width: 12.5%; height: 12.5%; padding: 2px; transition: transform .25s ease, opacity .25s ease;
+  }
+  .glasur::before {
+    content: ""; display: block; width: 100%; height: 100%; border-radius: 10px;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.8) 0 8%, transparent 9%),
+                linear-gradient(160deg, #ffd6ec, #ff9fcf);
+    box-shadow: inset 0 -3px 0 rgba(214, 70, 140, .35);
+  }
+  .glasur.weg { transform: scale(1.4); opacity: 0; }
   .stein {
-    position: absolute; width: 12.5%; height: 12.5%; padding: 3px; cursor: pointer;
+    position: absolute; width: 12.5%; height: 12.5%; padding: 3px; cursor: pointer; z-index: 1;
     transition: top .25s ease-in, left .2s ease, transform .2s ease, opacity .2s ease;
   }
   .symbol.keks { width: 100%; height: 100%; display: grid; place-items: center;
-                 filter: drop-shadow(0 2px 2px rgba(60, 30, 10, .35)); }
-  .symbol.keks svg { width: 94%; height: 94%; }
-  .stein.gewaehlt { transform: scale(1.15); z-index: 2; }
-  .stein.gewaehlt { background: rgba(255, 212, 59, .55); border-radius: 50%; }
-  .stein.weg { transform: scale(0); opacity: 0; }
+                 filter: drop-shadow(0 2px 2px rgba(80, 30, 40, .3)); }
+  .symbol.keks svg { width: 96%; height: 96%; }
+  .stein.gewaehlt { transform: scale(1.15); z-index: 3; }
+  .stein.gewaehlt::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 212, 59, .5); z-index: -1; }
+  .stein.weg { transform: scale(1.3) rotate(20deg); opacity: 0; }
   .stein.tipp { animation: wackeln .5s ease-in-out 3; }
   @keyframes wackeln { 50% { transform: scale(1.12) rotate(8deg); } }
+  /* Spezial-Steine: Muffin (4er), Cupcake (über Eck), Torte (5er) */
+  .stein.spezial::before {
+    content: ""; position: absolute; inset: 2px; border-radius: 50%; z-index: -1;
+    background: radial-gradient(circle, rgba(255, 240, 150, .9), rgba(255, 240, 150, 0) 70%);
+    animation: leuchten 1.4s ease-in-out infinite;
+  }
+  .stein.torte::before {
+    inset: 1px; opacity: .85; animation: drehen 2.5s linear infinite;
+    background: conic-gradient(#ff6fb1, #ffc531, #2fb344, #2563eb, #8b5cf6, #ff6fb1);
+  }
+  .stein.spezial .keks { animation: glitzern 1.2s ease-in-out infinite; }
+  @keyframes drehen { to { transform: rotate(360deg); } }
+  @keyframes glitzern { 50% { transform: scale(.9); } }
+  @keyframes leuchten { 50% { opacity: .4; } }
+  .ring { position: absolute; z-index: 4; pointer-events: none; width: 12.5%; height: 12.5%; border-radius: 50%;
+          border: 4px solid #fff; box-shadow: 0 0 16px #ffe066, inset 0 0 16px #ffe066; animation: ring .5s ease-out forwards; }
+  @keyframes ring { from { transform: scale(.4); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
 
+  /* Musik-Knopf oben rechts */
+  .musik-knopf { position: fixed; top: 10px; right: 10px; z-index: 15; border: none; border-radius: 999px;
+    padding: 8px 14px; min-height: 40px; font-weight: 700; cursor: pointer; background: white; color: var(--lila);
+    box-shadow: 0 3px 10px rgba(60, 40, 140, .2); }
+  .musik-knopf.aus { color: #9b94bf; }
+  .blitz { position: absolute; z-index: 4; pointer-events: none; border-radius: 999px;
+           background: linear-gradient(90deg, transparent, #fff 20%, #ffe066 50%, #fff 80%, transparent);
+           animation: blitz .45s ease-out forwards; }
+  .blitz.senk { background: linear-gradient(180deg, transparent, #fff 20%, #ffe066 50%, #fff 80%, transparent); }
+  @keyframes blitz { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
 
   /* Kurze Meldungen wie "Über Eck!" */
   .meldung {
@@ -74,12 +184,7 @@
                     20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
                     100% { opacity: 0; transform: translate(-50%, -120%); } }
 
-  .knoepfe { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
-  button.k {
-    border: none; border-radius: 999px; padding: 10px 20px; font-size: 1rem; font-weight: 600;
-    cursor: pointer; color: white; background: var(--blau); min-height: 44px;
-  }
-  button.k.zweit { background: white; color: var(--blau); border: 2px solid var(--blau); }
+  .knoepfe { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
   .regel { max-width: 480px; text-align: center; font-size: .9rem; opacity: .75; margin-top: 12px; }
 
   /* ---------- Geschichten-Fenster ---------- */
@@ -87,20 +192,28 @@
     position: fixed; inset: 0; background: rgba(22, 18, 74, .6);
     display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10;
   }
-  .overlay[hidden] { display: none; }
-  .karte {
+  .fenster {
     background: white; border-radius: 22px; padding: 22px 22px 18px; max-width: 440px; width: 100%;
-    text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.35); max-height: 94vh; overflow-y: auto;
+    animation: rein .3s ease-out;
   }
-  .karte h2 { margin: 8px 0 8px; color: var(--lila); font-size: 1.4rem; }
-  .karte p { line-height: 1.55; margin: 0 0 12px; }
-  .karte .ziel-text { background: var(--hell); border-radius: 12px; padding: 8px; font-weight: 600; }
+  @keyframes rein { from { transform: scale(.85); opacity: 0; } }
+  .fenster h2 { margin: 8px 0 8px; color: var(--lila); font-size: 1.4rem; }
+  .fenster p { line-height: 1.55; margin: 0 0 12px; }
+  .fenster .ziel-text { background: var(--hell); border-radius: 12px; padding: 8px; font-weight: 600; }
+  .fenster .knopf-reihe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .gesichter { display: flex; justify-content: center; gap: 6px; }
   .gesichter img { width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
   .gesichter img.gross { width: 76px; height: 76px; }
   .szene { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; margin-bottom: 10px; display: block; }
-  .szene[hidden] { display: none; }
-  .karte { max-height: 94vh; overflow-y: auto; }
+  .sterne-gross { font-size: 2.6rem; letter-spacing: 4px; margin: 4px 0 8px; }
+  .sterne-gross span { display: inline-block; color: #e2ddf3; }
+  .sterne-gross span.an { color: var(--gold); text-shadow: 0 2px 0 #d99a00; animation: stern .5s ease-out backwards; }
+  .sterne-gross span:nth-child(2) { animation-delay: .25s; } .sterne-gross span:nth-child(3) { animation-delay: .5s; }
+  @keyframes stern { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.3); } }
+
+  /* Streusel-Regen liegt über allem, fängt aber keine Klicks ab */
+  #streusel { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
 </style>
 </head>
 <body>
@@ -108,137 +221,308 @@
   <h1>kiki.bros.bot</h1>
   <p class="untertitel">Drei gewinnt – Biskotis Keks-Chaos</p>
 
-  <div class="kapitel-zeile" id="kapitel-zeile"></div>
-  <div class="hud">
-    <div class="kasten"><small>Ziel</small><div class="ziel-inhalt" id="ziel"></div></div>
-    <div class="kasten"><small>Züge</small><b id="zuege">0</b></div>
-    <div class="kasten"><small>Punkte</small><b id="punkte">0</b></div>
-  </div>
+  <!-- Karte: alle Kapitel und Runden -->
+  <section class="karte-screen" id="karte-screen">
+    <div class="kapitel-kopf" id="kapitel-kopf"></div>
+    <div class="kapitel-info">
+      <span id="kapitel-sterne"></span>
+      <button class="k zweit" id="geschichte-knopf">Geschichte lesen</button>
+    </div>
+    <div class="level-gitter" id="level-gitter"></div>
+    <p class="gesamt" id="gesamt"></p>
+  </section>
 
-  <div class="brett"><div class="innen" id="feld"></div></div>
+  <!-- Das eigentliche Spiel -->
+  <section class="spiel-screen" id="spiel-screen" hidden>
+    <div class="kapitel-zeile" id="kapitel-zeile"></div>
+    <div class="hud">
+      <div class="kasten"><small>Ziel</small><div class="ziel-inhalt" id="ziel"></div></div>
+      <div class="kasten"><small>Züge</small><b id="zuege">0</b></div>
+      <div class="kasten"><small>Punkte</small><b id="punkte">0</b></div>
+    </div>
+    <div class="sprecher"><img id="sprecher-bild" alt=""><div class="blase" id="blase"></div></div>
 
-  <div class="knoepfe">
-    <button class="k" id="tipp">Tipp</button>
-    <button class="k zweit" id="neustart">Kapitel neu starten</button>
-  </div>
-  <p class="regel">Tausche zwei Nachbar-Steine (anklicken oder wischen). Drei gleiche in einer Reihe verschwinden.
-     Vier in einer Reihe oder eine Form „über Eck“ (L oder T) gibt Bonuspunkte!</p>
+    <div class="brett"><div class="innen" id="feld"></div></div>
 
-  <!-- Fenster für die Geschichte -->
+    <div class="knoepfe">
+      <button class="k" id="tipp">Tipp</button>
+      <button class="k zweit" id="neustart">Neu starten</button>
+      <button class="k zweit" id="zur-karte">Zur Karte</button>
+    </div>
+    <p class="regel">Tausche zwei Nachbar-Kekse (anklicken oder wischen). Drei gleiche in einer Reihe verschwinden.<br>
+       <b>4 in einer Reihe</b> = Muffin · <b>Über Eck</b> (L- oder T-Form) = Cupcake · <b>5 in einer Reihe</b> = Torte<br>
+       <b>So benutzt du sie:</b> Tausche sie mit irgendeinem Nachbarn!<br>
+       Muffin räumt Reihe und Spalte ab · Cupcake räumt alles rundherum ab · Torte lässt alle Kekse der getauschten Sorte verschwinden.</p>
+  </section>
+
+  <!-- Fenster für Geschichte, Sieg und Niederlage -->
   <div class="overlay" id="overlay" hidden>
-    <div class="karte">
-      <img class="szene" id="karte-szene" alt="" hidden>
-      <div class="gesichter" id="karte-bilder"></div>
-      <h2 id="karte-titel"></h2>
-      <p id="karte-text"></p>
-      <p class="ziel-text" id="karte-ziel"></p>
-      <button class="k" id="karte-knopf">Los geht's!</button>
+    <div class="fenster">
+      <img class="szene" id="fenster-szene" alt="" hidden>
+      <div class="gesichter" id="fenster-bilder"></div>
+      <h2 id="fenster-titel"></h2>
+      <div class="sterne-gross" id="fenster-sterne" hidden></div>
+      <p id="fenster-text"></p>
+      <p class="ziel-text" id="fenster-ziel"></p>
+      <div class="knopf-reihe">
+        <button class="k zweit" id="fenster-knopf2" hidden></button>
+        <button class="k rosa" id="fenster-knopf"></button>
+      </div>
     </div>
   </div>
+
+  <canvas id="streusel" aria-hidden="true"></canvas>
+  <button class="musik-knopf" id="musik-knopf">♪ Musik: an</button>
 
 <script>
 {
   // ---------- 1. Die Kekse (Spielsteine, als SVG gezeichnet) ----------
-  // Zucker-Streusel für Stern und Mond
-  const ZUCKER = (punkte) => punkte.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fffaf0"/>`).join("");
+  // Bunte Streusel: [x, y, Drehung, Farbe]
+  const STREUSEL = (liste) => liste.map(([x, y, w, f]) =>
+    `<rect x="${x - 2.2}" y="${y - .8}" width="4.4" height="1.6" rx=".8" fill="${f}" transform="rotate(${w} ${x} ${y})"/>`).join("");
+  // Kleine Zuckerperlen: [x, y, Farbe]
+  const PERLEN = (liste) => liste.map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="${f}"/>`).join("");
+  // Glanzpunkt oben links, damit die Kekse glänzen
+  const GLANZ = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="1.8" fill="white" opacity=".7" transform="rotate(-30 ${x} ${y})"/>`;
 
   const SYMBOLE = [
     { id: "smarties", name: "Smarties-Keks", mehrzahl: "Smarties-Kekse", svg:
-      '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#b97a3a"/><circle cx="20" cy="19" r="15.5" fill="#dca361"/>' +
-      '<ellipse cx="13" cy="14" rx="3.6" ry="2.8" fill="#e63946"/><ellipse cx="25" cy="12" rx="3.6" ry="2.8" fill="#2563eb"/>' +
-      '<ellipse cx="27" cy="23" rx="3.6" ry="2.8" fill="#ffd43b"/><ellipse cx="17" cy="25" rx="3.6" ry="2.8" fill="#2fb344"/>' +
-      '<ellipse cx="20" cy="18" rx="3" ry="2.4" fill="#ff8c1a"/><ellipse cx="11" cy="21" rx="2.6" ry="2" fill="#8b5cf6"/></svg>' },
+      '<svg viewBox="0 0 40 40"><circle cx="20" cy="20.5" r="17.5" fill="#b8742f"/><circle cx="20" cy="19.5" r="16" fill="#e8b46c"/>' +
+      '<path d="M8 16c3-6 9-9 15-8" stroke="#f6d39b" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="13" cy="14" rx="3.8" ry="3" fill="#ff4d6d"/><ellipse cx="25" cy="12" rx="3.8" ry="3" fill="#3b82f6"/>' +
+      '<ellipse cx="27.5" cy="23" rx="3.8" ry="3" fill="#ffd43b"/><ellipse cx="17" cy="26" rx="3.8" ry="3" fill="#2fb344"/>' +
+      '<ellipse cx="20" cy="19" rx="3.2" ry="2.6" fill="#ff8c1a"/><ellipse cx="10.5" cy="21.5" rx="2.8" ry="2.2" fill="#a855f7"/>' +
+      '<circle cx="12" cy="13" r="1" fill="white" opacity=".8"/><circle cx="24" cy="11" r="1" fill="white" opacity=".8"/>' +
+      '<circle cx="26.5" cy="22" r="1" fill="white" opacity=".8"/><circle cx="16" cy="25" r="1" fill="white" opacity=".8"/></svg>' },
     { id: "stern", name: "Sternkeks", mehrzahl: "Sternkekse", svg:
-      '<svg viewBox="0 0 40 40"><path d="M20 2.5l5 10.6 11.5 1.4-8.5 8 2.2 11.5L20 28.4 9.8 34l2.2-11.5-8.5-8 11.5-1.4z" fill="#c98a3e" stroke="#a96a26" stroke-width="1.5" stroke-linejoin="round"/>' +
-      '<path d="M20 8l3.4 7.2 7.8.9-5.8 5.4 1.5 7.8L20 25.4l-6.9 3.9 1.5-7.8-5.8-5.4 7.8-.9z" fill="#f2c94c"/>' +
-      ZUCKER([[20, 14], [16, 19], [24, 19], [20, 22]]) + '</svg>' },
+      '<svg viewBox="0 0 40 40"><path d="M20 2.5l5 10.6 11.5 1.4-8.5 8 2.2 11.5L20 28.4 9.8 34l2.2-11.5-8.5-8 11.5-1.4z" fill="#d8953f" stroke="#b27028" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<path d="M20 6.5l3.8 8 8.6 1-6.4 6 1.7 8.6L20 25.8l-7.7 4.3 1.7-8.6-6.4-6 8.6-1z" fill="#ffd84d"/>' +
+      STREUSEL([[20, 12, 20, "#ff4d8d"], [15, 17, -40, "#3b82f6"], [25, 17.5, 60, "#2fb344"], [18, 22, 80, "#a855f7"], [23, 23, -10, "#ff8c1a"]]) +
+      GLANZ(16, 12) + '</svg>' },
     { id: "mond", name: "Mondkeks", mehrzahl: "Mondkekse", svg:
-      '<svg viewBox="0 0 40 40"><path d="M27 4a17 17 0 1 0 9 29A14 14 0 1 1 27 4z" fill="#d9b679" stroke="#b8924f" stroke-width="1.5"/>' +
-      ZUCKER([[12, 15], [10, 22], [14, 28], [20, 32], [16, 9]]) + '</svg>' },
+      '<svg viewBox="0 0 40 40"><path d="M27 3.5a17 17 0 1 0 9.5 29.5A14 14 0 1 1 27 3.5z" fill="#d9a85c" stroke="#b07f37" stroke-width="1.5"/>' +
+      '<path d="M24.5 6.2a14.6 14.6 0 1 0 9 24.4A16.5 16.5 0 0 1 24.5 6.2z" fill="#9fd4ff"/>' +
+      PERLEN([[11, 15, "#fff"], [9, 22, "#ffe066"], [13, 28, "#fff"], [19, 32, "#ff9fcf"], [15, 9, "#fff"], [14.5, 21, "#ff9fcf"]]) +
+      '<path d="M18 14l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#fff"/>' + GLANZ(12, 11) + '</svg>' },
     { id: "herz", name: "Herzkeks", mehrzahl: "Herzkekse", svg:
-      '<svg viewBox="0 0 40 40"><path d="M20 35S4 25 3.5 14.5C3.2 8.5 7.5 4.5 12.3 4.5c3.4 0 5.9 2 7.7 4.6 1.8-2.6 4.3-4.6 7.7-4.6 4.8 0 9.1 4 8.8 10C36 25 20 35 20 35z" fill="#c98a3e"/>' +
-      '<path d="M20 31S7.5 23 7.2 14.8C7 10.5 10 8 13 8c3 0 5 2.2 7 5 2-2.8 4-5 7-5 3 0 6 2.5 5.8 6.8C32.5 23 20 31 20 31z" fill="#ff7eb6"/>' +
-      '<circle cx="14" cy="14" r="1.6" fill="white" opacity=".8"/></svg>' },
-    { id: "schoko", name: "Doppelkeks", mehrzahl: "Doppelkekse", svg:
-      '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#3d2418"/><circle cx="20" cy="20" r="13" fill="none" stroke="#5c3a28" stroke-width="2"/>' +
-      '<circle cx="20" cy="20" r="7" fill="none" stroke="#5c3a28" stroke-width="2"/><circle cx="20" cy="20" r="2" fill="#5c3a28"/></svg>' },
+      '<svg viewBox="0 0 40 40"><path d="M20 35.5S3.5 25.5 3 14.5C2.7 8.3 7.2 4 12.2 4c3.5 0 6 2 7.8 4.7C21.8 6 24.3 4 27.8 4c5 0 9.5 4.3 9.2 10.5C36.5 25.5 20 35.5 20 35.5z" fill="#d8953f"/>' +
+      '<path d="M20 31.5S7 23.3 6.8 14.8C6.6 10.3 9.8 7.6 13 7.6c3 0 5 2.2 7 5 2-2.8 4-5 7-5 3.2 0 6.4 2.7 6.2 7.2C33 23.3 20 31.5 20 31.5z" fill="#ff7eb9"/>' +
+      STREUSEL([[13, 15, 30, "#fff"], [26, 14, -30, "#ffe066"], [20, 19, 80, "#3b82f6"], [15, 22, -60, "#2fb344"], [25, 22, 20, "#fff"], [20, 26, -20, "#a855f7"]]) +
+      GLANZ(11.5, 11.5) + '</svg>' },
+    { id: "schoko", name: "Schokokeks", mehrzahl: "Schokokekse", svg:
+      '<svg viewBox="0 0 40 40"><circle cx="20" cy="20.5" r="17.5" fill="#4a2a1a"/><circle cx="20" cy="19.5" r="16" fill="#6b3d26"/>' +
+      '<path d="M7 17c3 2 5-1 8 1s4 4 7 2 5-3 7-1 3 1 4 0" stroke="#fff4e0" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<path d="M8 25c3 1 5-2 8 0s5 2 8 0 4-1 7 0" stroke="#fff4e0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>' +
+      STREUSEL([[13, 11, 30, "#ff4d8d"], [24, 10, -20, "#ffe066"], [28, 15, 70, "#3b82f6"], [18, 30, -40, "#2fb344"], [26, 29, 10, "#ff8c1a"]]) +
+      GLANZ(12, 9) + '</svg>' },
     { id: "blume", name: "Blumenkeks", mehrzahl: "Blumenkekse", svg:
-      '<svg viewBox="0 0 40 40"><g fill="#f0d29a" stroke="#c9a463" stroke-width="1.3">' +
-      '<circle cx="20" cy="8" r="7"/><circle cx="31.4" cy="16.3" r="7"/><circle cx="27" cy="29.7" r="7"/><circle cx="13" cy="29.7" r="7"/><circle cx="8.6" cy="16.3" r="7"/>' +
-      '</g><circle cx="20" cy="19.5" r="9.5" fill="#f0d29a"/><circle cx="20" cy="19.5" r="5" fill="#d62839"/><circle cx="18.5" cy="18" r="1.4" fill="white" opacity=".6"/></svg>' },
+      '<svg viewBox="0 0 40 40"><g fill="#e2b46e" stroke="#bd8b45" stroke-width="1.3">' +
+      '<circle cx="20" cy="8" r="7.2"/><circle cx="31.4" cy="16.3" r="7.2"/><circle cx="27" cy="29.7" r="7.2"/><circle cx="13" cy="29.7" r="7.2"/><circle cx="8.6" cy="16.3" r="7.2"/>' +
+      '</g><g fill="#c9a2ff"><circle cx="20" cy="8.5" r="5.3"/><circle cx="30.8" cy="16.6" r="5.3"/><circle cx="26.6" cy="29.1" r="5.3"/><circle cx="13.4" cy="29.1" r="5.3"/><circle cx="9.2" cy="16.6" r="5.3"/></g>' +
+      '<circle cx="20" cy="19.5" r="9" fill="#c9a2ff"/><circle cx="20" cy="19.5" r="5" fill="#ffd43b"/>' +
+      PERLEN([[18.5, 18.5, "#ff8c1a"], [21.5, 20.5, "#ff8c1a"], [20, 7, "#fff"], [31, 15, "#fff"], [9, 15, "#fff"], [26, 30, "#fff"], [14, 30, "#fff"]]) +
+      GLANZ(17, 5.5) + '</svg>' },
   ];
 
-  // Die Köpfe für die Geschichte
+  // Die Köpfe der Figuren
   const FIGUREN = {
     kiki: { name: "Kiki", bild: "kiki.webp" }, mick: { name: "Mick", bild: "mick.webp" },
     joti: { name: "Joti", bild: "joti.webp" }, biskoti: { name: "Biskoti", bild: "biskoti.webp" },
   };
 
-  // ---------- 2. Die Geschichte in Kapiteln ----------
+  // Was die Figuren beim Spielen sagen
+  const SPRUECHE = {
+    start: ["Los geht's!", "Du schaffst das!", "Auf die Kekse, fertig, los!", "Ich drück dir die Daumen!"],
+    super: ["Super!", "Wow, lecker!", "Klasse Zug!", "Mmmh, Streusel!", "Toll gemacht!"],
+    kombo: ["Kettenreaktion!", "Uiii, das rollt!", "Was für eine Kombo!"],
+    muffin: ["Ein Muffin!", "Mmmh, Muffin!", "Muffin-Zeit!"],
+    cupcake: ["Ein Cupcake!", "Uiii, ein Cupcake!", "Cupcake mit Sahne!"],
+    torte: ["Eine Torte!", "Wow, eine ganze Torte!", "Torten-Alarm!"],
+    knapp: ["Nur noch wenige Züge!", "Gut aufpassen jetzt!", "Gleich geschafft?"],
+  };
+
+  // ---------- 2. Die Geschichte in 5 Kapiteln (je 40 Runden = 200 Runden) ----------
+  const RUNDEN_PRO_KAPITEL = 40;
   const KAPITEL = [
     {
-      titel: "Kapitel 1: Biskotis Backprogramm",
-      bilder: ["biskoti"], szene: "bibliothek.webp",
-      text: "In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit dabei ist Biskoti, ihr kleiner Roboter mit Kopfhörern und Lorbeerkranz. Für die Lernpause wollte er Kekse backen – aber nach seinem Update spielt sein Backprogramm verrückt! Überall purzeln Kekse durcheinander. Kiki liebt die mit Smarties am meisten.",
-      ziel: { typ: "smarties", anzahl: 12 }, zuege: 20,
+      titel: "Biskotis Backprogramm", bilder: ["biskoti"], szene: "bibliothek.webp", sprecher: "biskoti", lieblingskeks: "smarties",
+      text: "In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit dabei ist Biskoti, ihr kleiner Roboter mit Kopfhörern und Lorbeerkranz. Für die Lernpause wollte er Kekse backen – aber nach seinem Update spielt sein Backprogramm verrückt! Überall purzeln Kekse mit bunten Streuseln durcheinander. Kiki liebt die mit Smarties am meisten.",
     },
     {
-      titel: "Kapitel 2: Micks Sternenplan",
-      bilder: ["mick", "joti"], szene: "kueche.webp",
-      text: "Kikis Smarties-Kekse sind gerettet! Nach dem Abendessen in der Küche hat Mick einen Plan: Wenn sie alle Sternkekse einsammeln, findet Biskoti sein Rezept wieder. Joti passt auf, dass keine Züge verschwendet werden – und dass niemand heimlich nascht.",
-      ziel: { typ: "stern", anzahl: 15 }, zuege: 20,
+      titel: "Micks Sternenplan", bilder: ["mick", "joti"], szene: "kueche.webp", sprecher: "mick", lieblingskeks: "stern",
+      text: "Kikis Smarties-Kekse sind gerettet! Nach dem Abendessen in der Küche hat Mick einen Plan: Wenn sie alle Sternkekse einsammeln, findet Biskoti sein Rezept wieder. Joti passt auf, dass keine Züge verschwendet werden – und dass niemand heimlich nascht. Aber Vorsicht: Auf manchen Feldern klebt jetzt rosa Zuckerguss!",
     },
     {
-      titel: "Kapitel 3: Kekse im Mondschein",
-      bilder: ["kiki", "biskoti"],
-      text: "Draußen wird es dunkel. Kiki findet hinten an Biskoti den großen Neustart-Knopf. Damit der Neustart klappt, braucht Biskoti noch die Mondkekse – die backt er am liebsten.",
-      ziel: { typ: "mond", anzahl: 15 }, zuege: 22,
+      titel: "Die Keks-Radtour", bilder: ["kiki", "biskoti"], szene: "fahrrad.webp", sprecher: "kiki", lieblingskeks: "herz",
+      text: "Am Wochenende machen alle eine Radtour am See entlang. Biskoti fährt auf seinem kleinen blauen Rad mit – und hat die Kekse in den Rucksack gepackt. Doch bei jeder Kurve hüpfen Herzkekse heraus! Kiki zählt auf ihrer Uhr mit, wie viele schon eingesammelt sind.",
+    },
+    {
+      titel: "Spieleabend im Mondschein", bilder: ["mick", "biskoti"], szene: "zocken.webp", sprecher: "mick", lieblingskeks: "mond",
+      text: "Abends machen es sich Mick und Biskoti auf dem großen blauen Sitzsack gemütlich – mit Popcorn, Controller und einem Blumenkranz für Biskoti. Draußen geht der Mond auf. Da findet Mick hinten an Biskoti den großen Neustart-Knopf! Damit der Neustart klappt, braucht Biskoti noch die Mondkekse – die backt er am liebsten.",
+    },
+    {
+      titel: "Das große Picknick", bilder: ["kiki", "mick", "joti", "biskoti"], szene: "see.webp", sprecher: "biskoti", lieblingskeks: "blume",
+      text: "Biskoti ist fast wieder ganz der Alte! Für das große Picknick am See möchte er einen riesigen Teller mit allen Keksen backen – ganz besonders mit Blumenkeksen. Das wird die schwierigste Backrunde von allen. Hilfst du ein letztes Mal?",
     },
   ];
   const ENDE = {
-    titel: "Geschafft!",
+    titel: "Alle 200 Runden geschafft!",
     bilder: ["kiki", "mick", "biskoti", "joti"], szene: "see.webp",
-    text: "Biskoti blinzelt, lächelt und sagt: „Hallo Kiki, hallo Mick, hallo Joti!“ Sein Speicher ist wieder in Ordnung. Dann zaubert er einen ganzen Teller Kekse hervor – mit Smarties, Sternen und Monden. Am nächsten Tag nehmen alle die Kekse mit zum Picknick an den See. Mick springt ins Wasser, Kiki checkt auf ihrer Uhr, wie weit er geschwommen ist – und Biskoti spielt Musik aus seinen Kopfhörern. Danke fürs Helfen!",
+    text: "Biskoti blinzelt, lächelt und sagt: „Hallo Kiki, hallo Mick, hallo Joti!“ Sein Speicher ist wieder in Ordnung. Dann zaubert er einen ganzen Teller Kekse hervor – mit Smarties, Sternen, Herzen, Monden und Blumen, alle voller bunter Streusel. Beim Picknick am See springt Mick ins Wasser, Kiki checkt auf ihrer Uhr, wie weit er geschwommen ist – und Biskoti spielt Musik aus seinen Kopfhörern. Danke fürs Helfen!",
   };
+  const GESAMT_RUNDEN = KAPITEL.length * RUNDEN_PRO_KAPITEL;   // 200
 
-  // ---------- 3. Spielzustand ----------
+  // ---------- 3. Runden automatisch erzeugen ----------
+  // Ein Zufallsgenerator mit "Startwert": gleiche Runde = immer gleiches Ziel
+  function zufallMitStart(start) {
+    return () => { start |= 0; start = start + 0x6D2B79F5 | 0; let t = Math.imul(start ^ start >>> 15, 1 | start);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+
+  function rundenDaten(nr) {                       // nr = 1 ... 200
+    const kap = Math.floor((nr - 1) / RUNDEN_PRO_KAPITEL);
+    const i = (nr - 1) % RUNDEN_PRO_KAPITEL;       // 0 ... 39 innerhalb des Kapitels
+    const d = (nr - 1) / (GESAMT_RUNDEN - 1);      // Schwierigkeit 0 ... 1
+    const zufall = zufallMitStart(nr * 7919);
+    // Kapitel 1 hat nur 5 Kekssorten (leichter), danach alle 6
+    const sorten = kap === 0 ? SYMBOLE.slice(0, 5).map(s => s.id) : SYMBOLE.map(s => s.id);
+    const lieblings = KAPITEL[kap].lieblingskeks;
+    const andere = sorten.filter(s => s !== lieblings);
+    const wahl = () => andere[Math.floor(zufall() * andere.length)];
+
+    let art = ["lieblings", "punkte", "zwei", "glasur", "sorte"][i % 5];
+    if (art === "glasur" && kap === 0) art = "zwei";   // Zuckerguss erst ab Kapitel 2
+    if (i === 0) art = "lieblings";                    // jedes Kapitel startet mit dem Lieblingskeks
+
+    const r = { nr, kap, sorten, glasur: null };
+    if (art === "lieblings" || art === "sorte") {
+      const typ = art === "lieblings" ? lieblings : wahl();
+      r.ziel = { art: "sammeln", typen: { [typ]: 9 + Math.round(d * 8) + (i % 3) } };
+      r.zuege = 30;                                   // jede Runde: 30 Züge
+    } else if (art === "zwei") {
+      const a = lieblings, b = wahl();
+      const n = 6 + Math.round(d * 6);
+      r.ziel = { art: "sammeln", typen: { [a]: n, [b]: n } };
+      r.zuege = 30;                                   // jede Runde: 30 Züge
+    } else if (art === "punkte") {
+      r.ziel = { art: "punkte", punkte: Math.round((700 + nr * 6) / 50) * 50 };
+      r.zuege = 30;                                   // jede Runde: 30 Züge
+    } else {
+      // Zuckerguss-Muster, spiegelgleich links und rechts
+      const anzahl = 8 + Math.round(d * 16);
+      r.glasur = Array.from({ length: N }, () => Array(N).fill(false));
+      let gesetzt = 0;
+      while (gesetzt < anzahl) {
+        const z = Math.floor(zufall() * N), s = Math.floor(zufall() * (N / 2));
+        if (r.glasur[z][s]) continue;
+        r.glasur[z][s] = r.glasur[z][N - 1 - s] = true;
+        gesetzt += 2;
+      }
+      r.ziel = { art: "glasur", anzahl: gesetzt };
+      r.zuege = 30;                                   // jede Runde: 30 Züge
+    }
+    return r;
+  }
+
+  // ---------- 4. Fortschritt im Browser speichern ----------
+  const SPEICHER = "biskoti-fortschritt-v2";
+  let fortschritt = { frei: 1, sterne: {} };
+  try { fortschritt = JSON.parse(localStorage.getItem(SPEICHER)) || fortschritt; } catch (e) {}
+  const speichern = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(fortschritt)); } catch (e) {} };
+
+  // ---------- 5. Spielzustand ----------
   const N = 8;                         // 8 x 8 Felder
   const feldEl = document.getElementById("feld");
-  let raster = [];                     // raster[zeile][spalte] = { typ, el }
-  let kapitelNr = 0, zuege = 0, punkte = 0, gesammelt = 0;
+  let raster = [];                     // raster[zeile][spalte] = { typ, el, spezial }
+  let glasur = [];                     // glasur[zeile][spalte] = Element oder null
+  let runde = null, zuege = 0, punkte = 0, gesammelt = {}, glasurWeg = 0;
   let beschaeftigt = false;            // während Animationen keine Eingaben
-  let gewaehlt = null;                 // angeklickter Stein {z, s}
+  let gewaehlt = null;                 // angeklickter Stein [z, s]
 
   const warte = (ms) => new Promise(r => setTimeout(r, ms));
-  const zufallsTyp = () => SYMBOLE[Math.floor(Math.random() * SYMBOLE.length)].id;
+  const zufallsTyp = () => runde.sorten[Math.floor(Math.random() * runde.sorten.length)];
   const symbol = (id) => SYMBOLE.find(s => s.id === id);
+  const zufaelligAus = (liste) => liste[Math.floor(Math.random() * liste.length)];
 
-  // Ein Symbol als HTML (Bild oder gezeichnetes SVG)
   function symbolHTML(id, klasse = "symbol") {
     const s = symbol(id);
     return `<div class="${klasse} keks" role="img" aria-label="${s.name}">${s.svg}</div>`;
   }
 
-  // ---------- 4. Steine erzeugen und bewegen ----------
-  function setzePosition(stein, z, s) {
-    stein.el.style.top = (z * 12.5) + "%";
-    stein.el.style.left = (s * 12.5) + "%";
+  // ---------- Spezial-Steine: Muffin, Cupcake, Torte ----------
+  // Farbe der Sahne passend zur Kekssorte
+  const SAHNE = { smarties: "#ffa94d", stern: "#ffd84d", mond: "#9fd4ff", herz: "#ff7eb9", schoko: "#8a5236", blume: "#c9a2ff" };
+  // Kleiner Keks obendrauf (das SVG der Sorte, verkleinert)
+  const topper = (typ, x, y, g) => symbol(typ).svg.replace('<svg viewBox="0 0 40 40">', `<svg x="${x}" y="${y}" width="${g}" height="${g}" viewBox="0 0 40 40">`);
+  const BUNT = (y) => STREUSEL([[11, y, 30, "#fff"], [17, y + 2, -40, "#3b82f6"], [24, y + 1, 60, "#2fb344"], [29, y + 3, -10, "#ff4d8d"], [20, y - 2, 80, "#ffe066"]]);
+
+  function spezialHTML(art, typ) {
+    let svg, name;
+    if (art === "muffin") {
+      name = "Muffin";
+      svg = '<svg viewBox="0 0 40 40"><path d="M8 22h24l-3.5 15h-17z" fill="#fff" stroke="#d9d0f5" stroke-width="1"/>' +
+        `<path d="M13 22l1.5 15M18 22l.7 15M22 22l-.7 15M27 22l-1.5 15" stroke="${SAHNE[typ]}" stroke-width="1.6"/>` +
+        `<path d="M5 23c0-9 6.5-14 15-14s15 5 15 14c0 2-1.5 3-3.5 3h-23C6.5 26 5 25 5 23z" fill="${SAHNE[typ]}"/>` +
+        '<path d="M9 17c2-3 5-5 9-5.5" stroke="#fff" stroke-width="2" opacity=".6" fill="none" stroke-linecap="round"/>' +
+        BUNT(19) + topper(typ, 13, 0, 14) + '</svg>';
+    } else if (art === "cupcake") {
+      name = "Cupcake";
+      svg = '<svg viewBox="0 0 40 40"><path d="M10 26h20l-3 12H13z" fill="#ff9fcf" stroke="#e46fa8" stroke-width="1"/>' +
+        '<path d="M14 26l1 12M20 26v12M26 26l-1 12" stroke="#fff" stroke-width="1.4" opacity=".7"/>' +
+        `<g fill="${SAHNE[typ]}" stroke="#fff" stroke-opacity=".5" stroke-width="1"><ellipse cx="20" cy="25" rx="13" ry="4.5"/>` +
+        '<ellipse cx="20" cy="20" rx="10.5" ry="4.5"/><ellipse cx="20" cy="15.5" rx="7.5" ry="4"/></g>' +
+        BUNT(21) + topper(typ, 13.5, 0, 13) + '</svg>';
+    } else {
+      name = "Torte";
+      svg = '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="35" rx="17" ry="3.5" fill="#e2ddf3"/>' +
+        '<path d="M5 18h30v15c0 2-7 3.5-15 3.5S5 35 5 33z" fill="#ffd6ec"/>' +
+        '<path d="M5 24.5c5 2 25 2 30 0v3c-5 2-25 2-30 0z" fill="#ff7eb9"/><path d="M5 30c5 2 25 2 30 0v1.5c-5 2-25 2-30 0z" fill="#9fd4ff"/>' +
+        '<ellipse cx="20" cy="18" rx="15" ry="4.5" fill="#fff"/>' +
+        '<path d="M5 18c0 3 2 4 3 4s1-2 3-2 1 3 3 3 2-2 4-2 1 3 3 3 2-2 4-2 1 2 3 2 2-1 3-2 2 1 3 0" fill="#fff"/>' +
+        STREUSEL([[10, 17, 30, "#ff4d8d"], [15, 19, -40, "#3b82f6"], [20, 16.5, 70, "#2fb344"], [26, 18.5, -20, "#ffc531"], [30, 17, 50, "#a855f7"]]) +
+        '<rect x="18.6" y="5" width="2.8" height="11" rx="1" fill="#7fb8ff"/><path d="M18.6 8l2.8-2M18.6 11l2.8-2M18.6 14l2.8-2" stroke="#fff" stroke-width=".9"/>' +
+        '<path d="M20 0.5c2 2.5 2 4 0 5-2-1-2-2.5 0-5z" fill="#ffb02e"/><circle cx="20" cy="3.6" r="1" fill="#fff6c9"/></svg>';
+    }
+    return `<div class="symbol keks" role="img" aria-label="${name}">${svg}</div>`;
+  }
+
+  // ---------- 6. Steine erzeugen und bewegen ----------
+  function setzePosition(el, z, s) {
+    el.style.top = (z * 12.5) + "%";
+    el.style.left = (s * 12.5) + "%";
   }
 
   function neuerStein(typ, z, s, startZeile = z) {
     const el = document.createElement("div");
     el.className = "stein";
     el.innerHTML = symbolHTML(typ);
-    const stein = { typ, el };
-    setzePosition(stein, startZeile, s);   // erst oben (außerhalb) ...
+    const stein = { typ, el, spezial: null };
+    setzePosition(el, startZeile, s);   // erst oben (außerhalb) ...
     feldEl.appendChild(el);
-    if (startZeile !== z) requestAnimationFrame(() => requestAnimationFrame(() => setzePosition(stein, z, s))); // ... dann fallen lassen
+    if (startZeile !== z) requestAnimationFrame(() => requestAnimationFrame(() => setzePosition(el, z, s))); // ... dann fallen lassen
     return stein;
   }
 
-  // Startfeld ohne fertige Dreier-Reihen
+  function legeGlasur() {
+    glasur = [];
+    for (let z = 0; z < N; z++) {
+      glasur[z] = [];
+      for (let s = 0; s < N; s++) {
+        glasur[z][s] = null;
+        if (runde.glasur && runde.glasur[z][s]) {
+          const el = document.createElement("div");
+          el.className = "glasur";
+          setzePosition(el, z, s);
+          feldEl.appendChild(el);
+          glasur[z][s] = el;
+        }
+      }
+    }
+  }
+
+  // Startfeld ohne fertige Dreier-Reihen (Zuckerguss bleibt liegen)
   function fuelleFeld() {
-    feldEl.innerHTML = "";
+    feldEl.querySelectorAll(".stein").forEach(e => e.remove());
     raster = [];
     for (let z = 0; z < N; z++) {
       raster[z] = [];
@@ -254,18 +538,22 @@
     if (!findeMoeglichenZug()) fuelleFeld();
   }
 
-  // ---------- 5. Reihen finden ----------
+  // ---------- 7. Reihen finden ----------
   // Sucht waagrechte und senkrechte Reihen ab 3 gleichen Steinen.
   // Ein Stein, der in beiden Richtungen in einer Reihe liegt, ist eine Form "über Eck".
   function findeReihen(typen) {
-    const waag = new Set(), senk = new Set();
+    const waag = new Set(), senk = new Set(), linien = [];
     let laengste = 0;
     for (let z = 0; z < N; z++) {
       let start = 0;
       for (let s = 1; s <= N; s++) {
         if (s < N && typen[z][s] === typen[z][start]) continue;
         const laenge = s - start;
-        if (laenge >= 3) { for (let i = start; i < s; i++) waag.add(z + "," + i); laengste = Math.max(laengste, laenge); }
+        if (laenge >= 3) {
+          const zellen = [];
+          for (let i = start; i < s; i++) { waag.add(z + "," + i); zellen.push(z + "," + i); }
+          linien.push(zellen); laengste = Math.max(laengste, laenge);
+        }
         start = s;
       }
     }
@@ -274,19 +562,27 @@
       for (let z = 1; z <= N; z++) {
         if (z < N && typen[z][s] === typen[start][s]) continue;
         const laenge = z - start;
-        if (laenge >= 3) { for (let i = start; i < z; i++) senk.add(i + "," + s); laengste = Math.max(laengste, laenge); }
+        if (laenge >= 3) {
+          const zellen = [];
+          for (let i = start; i < z; i++) { senk.add(i + "," + s); zellen.push(i + "," + s); }
+          linien.push(zellen); laengste = Math.max(laengste, laenge);
+        }
         start = z;
       }
     }
     const alle = new Set([...waag, ...senk]);
-    const ueberEck = [...waag].some(k => senk.has(k));
-    return { alle, laengste, ueberEck };
+    const kreuz = [...waag].filter(k => senk.has(k));   // Zellen "über Eck"
+    return { alle, linien, laengste, ueberEck: kreuz.length > 0, kreuz };
   }
 
-  const typenRaster = () => raster.map(reihe => reihe.map(st => st.typ));
+  // Die Torte gehört zu keiner Sorte: sie bekommt einen eigenen Namen, damit sie nie in einer Reihe zählt
+  const typenRaster = () => raster.map((reihe, z) => reihe.map((st, s) => st.spezial === "torte" ? "torte" + z + s : st.typ));
 
   // Gibt es noch einen Tausch, der eine Reihe ergibt?
   function findeMoeglichenZug() {
+    // Spezial-Steine kann man immer mit einem Nachbarn tauschen
+    for (let z = 0; z < N; z++) for (let s = 0; s < N; s++)
+      if (raster[z][s].spezial) return [[z, s], s < N - 1 ? [z, s + 1] : [z, s - 1]];
     const t = typenRaster();
     for (let z = 0; z < N; z++) for (let s = 0; s < N; s++) {
       for (const [dz, ds] of [[0,1],[1,0]]) {
@@ -301,79 +597,209 @@
     return null;
   }
 
-  // ---------- 6. Tauschen ----------
+  // ---------- 8. Tauschen ----------
   async function tausche(a, b) {
     beschaeftigt = true;
     const [z1, s1] = a, [z2, s2] = b;
     [raster[z1][s1], raster[z2][s2]] = [raster[z2][s2], raster[z1][s1]];
-    setzePosition(raster[z1][s1], z1, s1); setzePosition(raster[z2][s2], z2, s2);
+    setzePosition(raster[z1][s1].el, z1, s1); setzePosition(raster[z2][s2].el, z2, s2);
     await warte(230);
+
+    // Torte getauscht: alle Kekse der anderen Sorte verschwinden
+    const A = raster[z1][s1], B = raster[z2][s2];
+    if (A.spezial === "torte" || B.spezial === "torte") {
+      zuege--;
+      const weg = new Set([z1 + "," + s1, z2 + "," + s2]);
+      const beideTorten = A.spezial === "torte" && B.spezial === "torte";
+      const sorte = A.spezial === "torte" ? B.typ : A.typ;
+      for (let z = 0; z < N; z++) for (let s = 0; s < N; s++)
+        if (beideTorten || raster[z][s].typ === sorte) weg.add(z + "," + s);
+      (A.spezial === "torte" ? A : B).ausgeloest = true;
+      if (beideTorten) A.ausgeloest = B.ausgeloest = true;
+      zeigeMeldung(beideTorten ? "Doppel-Torte!!" : "Torten-Zauber!");
+      ton.spezial();
+      await abraeumen([a, b], weg);
+      pruefeEnde();
+      beschaeftigt = false;
+      return;
+    }
+
+    // Muffin oder Cupcake getauscht: wirkt sofort, egal mit welchem Nachbarn
+    if (A.spezial || B.spezial) {
+      zuege--;
+      const weg = new Set();
+      if (A.spezial) weg.add(z1 + "," + s1);
+      if (B.spezial) weg.add(z2 + "," + s2);
+      if (A.spezial && B.spezial) zeigeMeldung("Doppel-Power!");
+      await abraeumen([a, b], weg);
+      pruefeEnde();
+      beschaeftigt = false;
+      return;
+    }
 
     if (findeReihen(typenRaster()).alle.size === 0) {
       // Kein Treffer: zurücktauschen
       [raster[z1][s1], raster[z2][s2]] = [raster[z2][s2], raster[z1][s1]];
-      setzePosition(raster[z1][s1], z1, s1); setzePosition(raster[z2][s2], z2, s2);
+      setzePosition(raster[z1][s1].el, z1, s1); setzePosition(raster[z2][s2].el, z2, s2);
       await warte(230);
       beschaeftigt = false;
       return;
     }
     zuege--;
-    await abraeumen();
+    await abraeumen([a, b]);
     pruefeEnde();
     beschaeftigt = false;
   }
 
-  // ---------- 7. Abräumen, Nachrutschen, Kettenreaktionen ----------
-  async function abraeumen() {
+  // Leuchtender Streifen, wenn ein Streusel-Keks eine Reihe/Spalte abräumt
+  function zeigeBlitz(z, s) {
+    const w = document.createElement("div");
+    w.className = "blitz";
+    Object.assign(w.style, { left: "0", width: "100%", top: (z * 12.5 + 4) + "%", height: "4.5%" });
+    const h = document.createElement("div");
+    h.className = "blitz senk";
+    Object.assign(h.style, { top: "0", height: "100%", left: (s * 12.5 + 4) + "%", width: "4.5%" });
+    feldEl.append(w, h);
+    setTimeout(() => { w.remove(); h.remove(); }, 500);
+  }
+
+  // ---------- 9. Abräumen, Nachrutschen, Kettenreaktionen ----------
+  // Ring-Effekt für den Cupcake
+  function zeigeRing(z, s) {
+    const r = document.createElement("div");
+    r.className = "ring";
+    setzePosition(r, z, s);
+    feldEl.appendChild(r);
+    setTimeout(() => r.remove(), 550);
+  }
+
+  // Welche Sorte gibt es gerade am häufigsten? (für eine Torte, die "mitgerissen" wird)
+  function haeufigsteSorte() {
+    const zaehler = {};
+    for (const reihe of raster) for (const st of reihe) if (st.typ !== "torte") zaehler[st.typ] = (zaehler[st.typ] || 0) + 1;
+    return Object.entries(zaehler).sort((a, b) => b[1] - a[1])[0][0];
+  }
+
+  async function abraeumen(getauscht, startWeg = null) {
     let kombo = 1;
     while (true) {
-      const { alle, laengste, ueberEck } = findeReihen(typenRaster());
+      // Beim Torten-Tausch steht schon fest, was weg soll, sonst Reihen suchen
+      const { alle, linien, laengste, ueberEck, kreuz } = startWeg
+        ? { alle: startWeg, linien: [], laengste: 0, ueberEck: false, kreuz: [] }
+        : findeReihen(typenRaster());
+      startWeg = null;
       if (alle.size === 0) break;
+      const weg = new Set(alle);
 
-      // Punkte: 10 pro Stein, mal Kombo, plus Boni
+      // a) Neue Spezial-Steine: 5er = Torte, über Eck = Cupcake, 4er = Muffin
+      const neue = new Map(), verbraucht = new Set();
+      const platz = (zellen) => {
+        if (kombo === 1 && getauscht) for (const [z, s] of getauscht) if (zellen.includes(z + "," + s)) return z + "," + s;
+        return zellen[Math.floor(zellen.length / 2)];
+      };
+      for (const zellen of linien) if (zellen.length >= 5) {
+        neue.set(platz(zellen), "torte"); zellen.forEach(k => verbraucht.add(k));
+      }
+      for (const k of kreuz) if (!verbraucht.has(k)) {
+        neue.set(k, "cupcake");
+        for (const zellen of linien) if (zellen.includes(k)) zellen.forEach(v => verbraucht.add(v));
+      }
+      for (const zellen of linien) if (zellen.length === 4 && !zellen.some(k => verbraucht.has(k))) {
+        neue.set(platz(zellen), "muffin"); zellen.forEach(k => verbraucht.add(k));
+      }
+      // Wo schon ein Spezial-Stein liegt, entsteht kein neuer (der alte wird ausgelöst)
+      for (const k of [...neue.keys()]) { const [z, s] = k.split(",").map(Number); if (raster[z][s].spezial) neue.delete(k); }
+
+      // b) Spezial-Steine, die mit abgeräumt werden, lösen ihre Wirkung aus
+      let explosionen = 0;
+      const stapel = [...weg];
+      const dazu = (k) => { if (!weg.has(k)) { weg.add(k); stapel.push(k); } };
+      while (stapel.length) {
+        const [z, s] = stapel.pop().split(",").map(Number);
+        const st = raster[z][s];
+        if (!st.spezial || st.ausgeloest) continue;
+        st.ausgeloest = true;
+        explosionen++;
+        if (st.spezial === "muffin") {          // ganze Reihe und Spalte
+          zeigeBlitz(z, s);
+          for (let i = 0; i < N; i++) { dazu(z + "," + i); dazu(i + "," + s); }
+        } else if (st.spezial === "cupcake") {  // alles rundherum (Raute mit Radius 2)
+          zeigeRing(z, s);
+          for (let dz = -2; dz <= 2; dz++) for (let ds = -2; ds <= 2; ds++) {
+            const zz = z + dz, ss = s + ds;
+            if (Math.abs(dz) + Math.abs(ds) <= 2 && zz >= 0 && zz < N && ss >= 0 && ss < N) dazu(zz + "," + ss);
+          }
+        } else {                                 // Torte: die häufigste Sorte verschwindet
+          const sorte = haeufigsteSorte();
+          for (let zz = 0; zz < N; zz++) for (let ss = 0; ss < N; ss++) if (raster[zz][ss].typ === sorte) dazu(zz + "," + ss);
+        }
+      }
+      for (const k of neue.keys()) weg.delete(k);
+
+      // c) Punkte: 10 pro Keks, mal Kombo, plus Boni
       let bonus = 0;
-      if (laengste >= 5) { bonus += 100; zeigeMeldung("5er-Reihe! +100"); }
-      else if (laengste === 4) { bonus += 40; zeigeMeldung("4er-Reihe! +40"); }
-      if (ueberEck) { bonus += 60; zeigeMeldung("Über Eck! +60"); }
+      const arten = [...neue.values()];
+      if (arten.includes("torte")) { bonus += 100; zeigeMeldung("Torte! +100"); }
+      if (arten.includes("cupcake")) { bonus += 60; zeigeMeldung("Cupcake! +60"); }
+      if (arten.includes("muffin")) { bonus += 40; zeigeMeldung("Muffin! +40"); }
+      if (explosionen) bonus += 50 * explosionen;
       if (kombo > 1) zeigeMeldung("Kombo x" + kombo);
-      punkte += alle.size * 10 * kombo + bonus;
+      punkte += weg.size * 10 * kombo + bonus;
 
-      // Steine verschwinden lassen und Ziel-Steine zählen
-      const ziel = KAPITEL[kapitelNr].ziel;
-      for (const k of alle) {
+      if (arten.length) { sage(arten.includes("torte") ? "torte" : arten.includes("cupcake") ? "cupcake" : "muffin"); ton.spezial(); }
+      else if (kombo === 2) sage("kombo");
+      else if (kombo === 1 && laengste >= 4) sage("super");
+      if (explosionen) ton.wumms();
+      ton.plopp(kombo);
+
+      // d) Kekse verschwinden lassen, Ziele zählen, Zuckerguss entfernen
+      const feldBox = feldEl.getBoundingClientRect();
+      for (const k of weg) {
         const [z, s] = k.split(",").map(Number);
-        if (ziel.typ && raster[z][s].typ === ziel.typ) gesammelt++;
-        raster[z][s].el.classList.add("weg");
+        const st = raster[z][s];
+        if (st.typ !== "torte") gesammelt[st.typ] = (gesammelt[st.typ] || 0) + 1;
+        st.el.classList.add("weg");
+        if (glasur[z][s]) { glasur[z][s].classList.add("weg"); glasurWeg++; const g = glasur[z][s]; glasur[z][s] = null; setTimeout(() => g.remove(), 300); }
+        streuselPuff(feldBox.left + (s + .5) * feldBox.width / N, feldBox.top + (z + .5) * feldBox.height / N, weg.size > 12 ? 2 : 5);
+      }
+      for (const [k, art] of neue) {
+        const [z, s] = k.split(",").map(Number);
+        const st = raster[z][s];
+        st.el.innerHTML = spezialHTML(art, st.typ);
+        st.spezial = art;
+        if (art === "torte") st.typ = "torte";
+        st.el.classList.add("spezial", art);
       }
       zeigeHUD();
-      await warte(220);
-      for (const k of alle) {
+      await warte(230);
+      for (const k of weg) {
         const [z, s] = k.split(",").map(Number);
         raster[z][s].el.remove();
         raster[z][s] = null;
       }
 
-      // Nachrutschen: pro Spalte von unten nach oben auffüllen
+      // e) Nachrutschen: pro Spalte von unten nach oben auffüllen
       for (let s = 0; s < N; s++) {
-        let ziel_z = N - 1;
+        let zielZ = N - 1;
         for (let z = N - 1; z >= 0; z--) {
           if (raster[z][s]) {
             const st = raster[z][s];
             raster[z][s] = null;
-            raster[ziel_z][s] = st;
-            setzePosition(st, ziel_z, s);
-            ziel_z--;
+            raster[zielZ][s] = st;
+            setzePosition(st.el, zielZ, s);
+            zielZ--;
           }
         }
-        // Oben neue Steine einfallen lassen
-        let fehlend = ziel_z + 1;
-        for (let z = ziel_z; z >= 0; z--) raster[z][s] = neuerStein(zufallsTyp(), z, s, z - fehlend);
+        // Oben neue Kekse einfallen lassen
+        const fehlend = zielZ + 1;
+        for (let z = zielZ; z >= 0; z--) raster[z][s] = neuerStein(zufallsTyp(), z, s, z - fehlend);
       }
-      await warte(320);
+      await warte(330);
       kombo++;
+      if (zielErreicht()) break;
     }
     // Keine Züge mehr möglich? Dann neu mischen
-    if (!findeMoeglichenZug()) {
+    if (!zielErreicht() && !findeMoeglichenZug()) {
       zeigeMeldung("Neu gemischt!");
       await warte(500);
       fuelleFeld();
@@ -381,15 +807,23 @@
     }
   }
 
-  // ---------- 8. Anzeige ----------
+  // ---------- 10. Anzeige ----------
   function zeigeHUD() {
-    const k = KAPITEL[kapitelNr];
-    document.getElementById("kapitel-zeile").textContent = k.titel;
+    const k = KAPITEL[runde.kap];
+    document.getElementById("kapitel-zeile").textContent = `Kapitel ${runde.kap + 1}: ${k.titel} · Runde ${runde.nr} von ${GESAMT_RUNDEN}`;
     document.getElementById("zuege").textContent = zuege;
     document.getElementById("punkte").textContent = punkte;
-    document.getElementById("ziel").innerHTML = k.ziel.typ
-      ? symbolHTML(k.ziel.typ, "symbol mini") + `<b>${Math.min(gesammelt, k.ziel.anzahl)}/${k.ziel.anzahl}</b>`
-      : `<b>${Math.min(punkte, k.ziel.punkte)}/${k.ziel.punkte}</b>`;
+    const ziel = runde.ziel, zielEl = document.getElementById("ziel");
+    if (ziel.art === "sammeln") {
+      zielEl.innerHTML = Object.entries(ziel.typen).map(([typ, n]) => {
+        const hab = Math.min(gesammelt[typ] || 0, n);
+        return `<span class="${hab >= n ? "ok" : ""}">${symbolHTML(typ, "symbol mini")}${hab >= n ? "✓" : hab + "/" + n}</span>`;
+      }).join("");
+    } else if (ziel.art === "punkte") {
+      zielEl.innerHTML = `<span class="${punkte >= ziel.punkte ? "ok" : ""}">${Math.min(punkte, ziel.punkte)}/${ziel.punkte}</span>`;
+    } else {
+      zielEl.innerHTML = `<span><i class="glasur-mini"></i>${Math.min(glasurWeg, ziel.anzahl)}/${ziel.anzahl}</span>`;
+    }
   }
 
   function zeigeMeldung(text) {
@@ -401,60 +835,227 @@
     setTimeout(() => m.remove(), 1100);
   }
 
-  function zeigeKarte(titel, text, bilder, zielText, knopfText, aktion, szene) {
-    const szeneEl = document.getElementById("karte-szene");
+  function sage(art) {
+    const b = document.getElementById("blase");
+    b.textContent = zufaelligAus(SPRUECHE[art]);
+    b.classList.remove("neu"); void b.offsetWidth; b.classList.add("neu");
+  }
+
+  function zielText(r) {
+    const z = r.ziel;
+    if (z.art === "sammeln") {
+      const teile = Object.entries(z.typen).map(([typ, n]) => `${n} ${symbol(typ).mehrzahl}`);
+      return `Ziel: Sammle ${teile.join(" und ")} in ${r.zuege} Zügen`;
+    }
+    if (z.art === "punkte") return `Ziel: Hol ${z.punkte} Punkte in ${r.zuege} Zügen`;
+    return `Ziel: Entferne den rosa Zuckerguss von ${z.anzahl} Feldern in ${r.zuege} Zügen`;
+  }
+
+  // Fenster öffnen: Geschichte, Sieg, Niederlage
+  function zeigeFenster({ titel, text, bilder = [], ziel = "", szene = "", sterne = null, knopf, aktion, knopf2, aktion2 }) {
+    const szeneEl = document.getElementById("fenster-szene");
     szeneEl.hidden = !szene;
+    szeneEl.onerror = () => { szeneEl.hidden = true; };   // fehlendes Bild einfach ausblenden
     if (szene) szeneEl.src = szene;
-    document.getElementById("karte-titel").textContent = titel;
-    document.getElementById("karte-text").textContent = text;
-    document.getElementById("karte-bilder").innerHTML = bilder.map(id =>
+    document.getElementById("fenster-titel").textContent = titel;
+    document.getElementById("fenster-text").textContent = text;
+    document.getElementById("fenster-bilder").innerHTML = bilder.map(id =>
       `<img class="${bilder.length === 1 ? "gross" : ""}" src="${FIGUREN[id].bild}" alt="${FIGUREN[id].name}">`).join("");
-    const zielEl = document.getElementById("karte-ziel");
-    zielEl.textContent = zielText || "";
-    zielEl.hidden = !zielText;
-    const knopf = document.getElementById("karte-knopf");
-    knopf.textContent = knopfText;
-    knopf.onclick = () => { document.getElementById("overlay").hidden = true; aktion(); };
+    const zielEl = document.getElementById("fenster-ziel");
+    zielEl.textContent = ziel;
+    zielEl.hidden = !ziel;
+    const sterneEl = document.getElementById("fenster-sterne");
+    sterneEl.hidden = sterne === null;
+    if (sterne !== null) sterneEl.innerHTML = [1, 2, 3].map(i => `<span class="${i <= sterne ? "an" : ""}">★</span>`).join("");
+    const k1 = document.getElementById("fenster-knopf"), k2 = document.getElementById("fenster-knopf2");
+    k1.textContent = knopf;
+    k1.onclick = () => { document.getElementById("overlay").hidden = true; aktion(); };
+    k2.hidden = !knopf2;
+    if (knopf2) { k2.textContent = knopf2; k2.onclick = () => { document.getElementById("overlay").hidden = true; aktion2(); }; }
     document.getElementById("overlay").hidden = false;
   }
 
-  const zielText = (k) => k.ziel.typ
-    ? `Ziel: Sammle ${k.ziel.anzahl} ${symbol(k.ziel.typ).mehrzahl} in ${k.zuege} Zügen`
-    : `Ziel: Hol ${k.ziel.punkte} Punkte in ${k.zuege} Zügen`;
+  // ---------- 11. Karte mit allen Runden ----------
+  let karteKapitel = 0;
+  function zeigeKarteScreen(kap = karteKapitel) {
+    karteKapitel = kap;
+    document.getElementById("spiel-screen").hidden = true;
+    document.getElementById("karte-screen").hidden = false;
+    const k = KAPITEL[kap];
+    // Fehlt das Szenenbild, erscheint stattdessen ein Sternenhimmel mit den Figuren
+    const nacht = `<div class="nacht"><img src="mick.webp" alt=""><img src="biskoti.webp" alt=""><img src="kiki.webp" alt=""></div>`;
+    const bild = k.szene ? `<img class="banner" src="${k.szene}" alt="">` : nacht;
+    document.getElementById("kapitel-kopf").innerHTML = bild +
+      `<div class="titel"><small>Kapitel ${kap + 1} von ${KAPITEL.length}</small><b>${k.titel}</b></div>` +
+      `<button class="pfeil links" id="kap-zurueck" aria-label="Kapitel zurück" ${kap === 0 ? "disabled" : ""}>‹</button>` +
+      `<button class="pfeil rechts" id="kap-vor" aria-label="Kapitel vor" ${kap === KAPITEL.length - 1 ? "disabled" : ""}>›</button>`;
+    const banner = document.querySelector("#kapitel-kopf .banner");
+    if (banner) banner.onerror = () => banner.outerHTML = nacht;
+    document.getElementById("kap-zurueck").onclick = () => zeigeKarteScreen(kap - 1);
+    document.getElementById("kap-vor").onclick = () => zeigeKarteScreen(kap + 1);
 
-  // ---------- 9. Kapitel starten, gewinnen, verlieren ----------
-  function zeigeKapitel(nr) {
-    const k = KAPITEL[nr];
-    zeigeKarte(k.titel, k.text, k.bilder, zielText(k), "Los geht's!", () => starteKapitel(nr), k.szene);
+    const gitter = document.getElementById("level-gitter");
+    gitter.innerHTML = "";
+    let kapSterne = 0;
+    for (let i = 1; i <= RUNDEN_PRO_KAPITEL; i++) {
+      const nr = kap * RUNDEN_PRO_KAPITEL + i;
+      const st = fortschritt.sterne[nr] || 0;
+      kapSterne += st;
+      const b = document.createElement("button");
+      const frei = nr <= fortschritt.frei;
+      b.className = "level" + (frei ? "" : " zu") + (nr === fortschritt.frei ? " aktuell" : "");
+      b.innerHTML = `${nr}<span class="st">${frei && st ? "★".repeat(st) + "☆".repeat(3 - st) : ""}</span>`;
+      b.setAttribute("aria-label", `Runde ${nr}${frei ? "" : " (noch gesperrt)"}`);
+      if (frei) b.onclick = () => waehleRunde(nr);
+      gitter.appendChild(b);
+    }
+    document.getElementById("kapitel-sterne").textContent = `★ ${kapSterne} / ${RUNDEN_PRO_KAPITEL * 3} Sterne`;
+    const alle = Object.values(fortschritt.sterne).reduce((a, b) => a + b, 0);
+    document.getElementById("gesamt").textContent = `Geschafft: ${Math.min(fortschritt.frei - 1, GESAMT_RUNDEN)} von ${GESAMT_RUNDEN} Runden · ★ ${alle} Sterne insgesamt`;
+    document.getElementById("geschichte-knopf").onclick = () => zeigeGeschichte(kap, () => {});
   }
 
-  function starteKapitel(nr) {
-    kapitelNr = nr;
-    zuege = KAPITEL[nr].zuege;
-    punkte = 0; gesammelt = 0; gewaehlt = null;
+  function zeigeGeschichte(kap, danach) {
+    const k = KAPITEL[kap];
+    zeigeFenster({ titel: `Kapitel ${kap + 1}: ${k.titel}`, text: k.text, bilder: k.bilder, szene: k.szene,
+                   knopf: "Weiter", aktion: danach });
+  }
+
+  // Erste Runde eines Kapitels: erst die Geschichte zeigen
+  function waehleRunde(nr) {
+    const r = rundenDaten(nr);
+    if ((nr - 1) % RUNDEN_PRO_KAPITEL === 0) {
+      const k = KAPITEL[r.kap];
+      zeigeFenster({ titel: `Kapitel ${r.kap + 1}: ${k.titel}`, text: k.text, bilder: k.bilder, szene: k.szene,
+                     ziel: zielText(r), knopf: "Los geht's!", aktion: () => starteRunde(nr) });
+    } else starteRunde(nr);
+  }
+
+  // ---------- 12. Runde starten, gewinnen, verlieren ----------
+  function starteRunde(nr) {
+    runde = rundenDaten(nr);
+    karteKapitel = runde.kap;
+    zuege = runde.zuege;
+    punkte = 0; gesammelt = {}; glasurWeg = 0; gewaehlt = null;
+    document.getElementById("karte-screen").hidden = true;
+    document.getElementById("spiel-screen").hidden = false;
+    const sprecher = FIGUREN[KAPITEL[runde.kap].sprecher];
+    document.getElementById("sprecher-bild").src = sprecher.bild;
+    document.getElementById("sprecher-bild").alt = sprecher.name;
+    feldEl.innerHTML = "";
+    legeGlasur();
     fuelleFeld();
     zeigeHUD();
+    sage("start");
   }
 
   function zielErreicht() {
-    const z = KAPITEL[kapitelNr].ziel;
-    return z.typ ? gesammelt >= z.anzahl : punkte >= z.punkte;
+    const z = runde.ziel;
+    if (z.art === "sammeln") return Object.entries(z.typen).every(([typ, n]) => (gesammelt[typ] || 0) >= n);
+    if (z.art === "punkte") return punkte >= z.punkte;
+    return glasurWeg >= z.anzahl;
   }
+
+  // Sterne: 1 fürs Schaffen, mehr für übrige Züge
+  const sterneFuer = () => 1 + (zuege >= Math.ceil(runde.zuege * .2) ? 1 : 0) + (zuege >= Math.ceil(runde.zuege * .4) ? 1 : 0);
 
   function pruefeEnde() {
     if (zielErreicht()) {
+      const nr = runde.nr, sterne = sterneFuer();
+      fortschritt.sterne[nr] = Math.max(fortschritt.sterne[nr] || 0, sterne);
+      fortschritt.frei = Math.max(fortschritt.frei, Math.min(nr + 1, GESAMT_RUNDEN + 1));
+      speichern();
+      streuselRegen();
+      ton.sieg();
       setTimeout(() => {
-        if (kapitelNr + 1 < KAPITEL.length) zeigeKapitel(kapitelNr + 1);
-        else zeigeKarte(ENDE.titel, ENDE.text, ENDE.bilder, `Du hast alle ${KAPITEL.length} Kapitel geschafft!`,
-                        "Nochmal von vorne", () => zeigeKapitel(0), ENDE.szene);
-      }, 600);
+        if (nr === GESAMT_RUNDEN) {
+          streuselRegen(400);
+          zeigeFenster({ titel: ENDE.titel, text: ENDE.text, bilder: ENDE.bilder, szene: ENDE.szene, sterne,
+                         knopf: "Zur Karte", aktion: () => zeigeKarteScreen(KAPITEL.length - 1) });
+          return;
+        }
+        const kapitelFertig = nr % RUNDEN_PRO_KAPITEL === 0;
+        const fig = KAPITEL[runde.kap].sprecher;
+        zeigeFenster({
+          titel: kapitelFertig ? `Kapitel ${runde.kap + 1} geschafft!` : `Runde ${nr} geschafft!`,
+          text: kapitelFertig ? "Juhu! Ein ganzes Kapitel voller Streusel-Kekse. Gleich geht die Geschichte weiter …"
+                              : `${FIGUREN[fig].name} jubelt: „${zufaelligAus(SPRUECHE.super)}“  Du hast ${punkte} Punkte geholt.`,
+          bilder: [fig], sterne,
+          knopf: "Weiter", aktion: () => waehleRunde(nr + 1),
+          knopf2: "Zur Karte", aktion2: () => zeigeKarteScreen(runde.kap),
+        });
+      }, 900);
     } else if (zuege <= 0) {
-      setTimeout(() => zeigeKarte("Oh nein!", "Die Züge sind aufgebraucht. Biskoti piept fröhlich: „Nochmal versuchen?“",
-                 ["biskoti"], zielText(KAPITEL[kapitelNr]), "Nochmal versuchen", () => starteKapitel(kapitelNr)), 600);
-    }
+      ton.schade();
+      setTimeout(() => zeigeFenster({ titel: "Oh nein!", text: "Die Züge sind aufgebraucht. Biskoti piept fröhlich: „Nochmal versuchen?“",
+        bilder: ["biskoti"], ziel: zielText(runde), knopf: "Nochmal versuchen", aktion: () => starteRunde(runde.nr),
+        knopf2: "Zur Karte", aktion2: () => zeigeKarteScreen(runde.kap) }), 600);
+    } else if (zuege === 3) sage("knapp");
   }
 
-  // ---------- 10. Eingabe: Anklicken oder Wischen ----------
+  // ---------- 13. Streusel-Regen (Konfetti aus Streuseln) ----------
+  const leinwand = document.getElementById("streusel");
+  const stift = leinwand.getContext("2d");
+  const FARBEN = ["#ff4d8d", "#ffc531", "#2fb344", "#3b82f6", "#a855f7", "#ff8c1a", "#ffffff", "#7fe0ff"];
+  const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let teile = [], laeuft = false;
+
+  function groesseAnpassen() {
+    const dpr = window.devicePixelRatio || 1;
+    leinwand.width = innerWidth * dpr; leinwand.height = innerHeight * dpr;
+    stift.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener("resize", groesseAnpassen);
+  groesseAnpassen();
+
+  function neuesTeil(x, y, vx, vy) {
+    return { x, y, vx, vy, w: Math.random() * 6.28, dw: (Math.random() - .5) * .3,
+             laenge: 8 + Math.random() * 7, farbe: zufaelligAus(FARBEN), rund: Math.random() < .2 };
+  }
+
+  // Großer Regen nach einer geschafften Runde: aus beiden unteren Ecken und von oben
+  function streuselRegen(menge = 220) {
+    if (ruhig) return;
+    const w = innerWidth, h = innerHeight;
+    for (let i = 0; i < menge; i++) {
+      const art = i % 3;
+      if (art === 0) teile.push(neuesTeil(-10, h * .85, 4 + Math.random() * 9, -(10 + Math.random() * 12)));
+      else if (art === 1) teile.push(neuesTeil(w + 10, h * .85, -(4 + Math.random() * 9), -(10 + Math.random() * 12)));
+      else teile.push(neuesTeil(Math.random() * w, -20 - Math.random() * h * .5, (Math.random() - .5) * 3, 2 + Math.random() * 3));
+    }
+    starteSchleife();
+  }
+
+  // Kleiner Puff an der Stelle eines verschwundenen Kekses
+  function streuselPuff(x, y, menge) {
+    if (ruhig) return;
+    for (let i = 0; i < menge; i++) {
+      const winkel = Math.random() * 6.28, tempo = 2 + Math.random() * 4;
+      teile.push(neuesTeil(x, y, Math.cos(winkel) * tempo, Math.sin(winkel) * tempo - 2));
+    }
+    starteSchleife();
+  }
+
+  function starteSchleife() { if (!laeuft) { laeuft = true; requestAnimationFrame(schritt); } }
+
+  function schritt() {
+    stift.clearRect(0, 0, innerWidth, innerHeight);
+    for (const t of teile) {
+      t.vy += .28; t.vx *= .99; t.vy = Math.min(t.vy, 7);   // Schwerkraft und Luftwiderstand
+      t.x += t.vx; t.y += t.vy; t.w += t.dw;
+      stift.save(); stift.translate(t.x, t.y); stift.rotate(t.w); stift.fillStyle = t.farbe;
+      stift.beginPath();
+      if (t.rund) stift.arc(0, 0, 3, 0, 6.28);
+      else if (stift.roundRect) stift.roundRect(-t.laenge / 2, -2, t.laenge, 4, 2);
+      else stift.rect(-t.laenge / 2, -2, t.laenge, 4);
+      stift.fill(); stift.restore();
+    }
+    teile = teile.filter(t => t.y < innerHeight + 30);
+    if (teile.length) requestAnimationFrame(schritt);
+    else { laeuft = false; stift.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+
+  // ---------- 14. Eingabe: Anklicken oder Wischen ----------
   let startPunkt = null;
   function zelleAus(e) {
     const r = feldEl.getBoundingClientRect();
@@ -470,7 +1071,7 @@
   const nachbarn = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
 
   feldEl.addEventListener("pointerdown", (e) => {
-    if (beschaeftigt || zuege <= 0) return;
+    if (beschaeftigt || zuege <= 0 || zielErreicht()) return;
     startPunkt = { x: e.clientX, y: e.clientY, zelle: zelleAus(e) };
   });
   feldEl.addEventListener("pointerup", (e) => {
@@ -496,18 +1097,170 @@
     if (beschaeftigt) return;
     const zug = findeMoeglichenZug();
     if (!zug) return;
-    document.querySelectorAll(".stein.tipp").forEach(e => e.classList.remove("tipp"));
     for (const [z, s] of zug) {
       const el = raster[z][s].el;
       el.classList.remove("tipp"); void el.offsetWidth; el.classList.add("tipp");
       el.addEventListener("animationend", () => el.classList.remove("tipp"), { once: true });
     }
   };
-  document.getElementById("neustart").onclick = () => { if (!beschaeftigt) starteKapitel(kapitelNr); };
+  document.getElementById("neustart").onclick = () => { if (!beschaeftigt) starteRunde(runde.nr); };
+  document.getElementById("zur-karte").onclick = () => { if (!beschaeftigt) zeigeKarteScreen(runde.kap); };
 
-  // Start: erstes Kapitel mit Geschichte zeigen
-  starteKapitel(0);
-  zeigeKapitel(0);
+  // ---------- 15. Musik und Geräusche (vom Browser selbst erzeugt, keine Dateien nötig) ----------
+  // Lo-Fi-Beat: entspannte Jazz-Akkorde, Bass, leises Schlagzeug und eine ruhige Melodie.
+  // Töne als Nummern: 48 = C3, 60 = C4, 72 = C5. Ein Takt hat 8 Achtel.
+  const AKKORDE = [                              // [Bass, Akkord-Töne] – ein Akkord pro Takt
+    [41, [53, 57, 60, 64]],   // Fmaj7
+    [40, [52, 55, 59, 62]],   // Em7
+    [38, [50, 53, 57, 60]],   // Dm7
+    [36, [48, 52, 55, 59]],   // Cmaj7
+    [41, [53, 57, 60, 64]],   // Fmaj7
+    [40, [52, 55, 59, 62]],   // Em7
+    [45, [55, 57, 60, 64]],   // Am7
+    [43, [53, 55, 60, 62]],   // G7sus
+  ];
+  const MELODIE = [                              // pro Takt: [Achtel, Ton, Länge in Achteln]
+    [[2, 76, 2], [4, 79, 1], [5, 81, 3]],
+    [[1, 79, 1], [2, 76, 2], [6, 74, 2]],
+    [[0, 77, 2], [3, 76, 1], [4, 74, 2], [6, 72, 2]],
+    [[0, 71, 4], [5, 72, 1], [6, 74, 2]],
+    [[2, 76, 2], [4, 79, 1], [5, 84, 3]],
+    [[1, 83, 1], [2, 79, 2], [5, 76, 1], [6, 79, 2]],
+    [[0, 81, 2], [3, 79, 1], [4, 76, 2], [6, 74, 1], [7, 72, 1]],
+    [[0, 74, 6]],
+  ];
+  const TEMPO = 82;                              // Schläge pro Minute – gemütlich
+  const freq = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  let audio = null, gesamtLaut = null, musikLaut = null, rauschen = null;
+  let musikAn = localStorage.getItem("biskoti-musik") !== "aus";
+  let schlag = 0, naechsteZeit = 0, taktgeber = null;
+
+  function audioBereit() {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      gesamtLaut = audio.createGain(); gesamtLaut.gain.value = .5; gesamtLaut.connect(audio.destination);
+      // Ein Tiefpass-Filter macht die Musik weich und warm (typisch Lo-Fi)
+      const filter = audio.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 2200;
+      filter.connect(gesamtLaut);
+      musikLaut = audio.createGain(); musikLaut.gain.value = .35; musikLaut.connect(filter);
+      // Rauschen als Grundlage für Hi-Hat und Snare
+      rauschen = audio.createBuffer(1, audio.sampleRate * .5, audio.sampleRate);
+      const daten = rauschen.getChannelData(0);
+      for (let i = 0; i < daten.length; i++) daten[i] = Math.random() * 2 - 1;
+    }
+    if (audio.state === "suspended") audio.resume();
+    return audio;
+  }
+
+  // Schlagzeug-Klang aus Rauschen (Hi-Hat hell, Snare mittel)
+  function trommel(start, filterArt, hz, dauer, laut) {
+    const q = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    q.buffer = rauschen; f.type = filterArt; f.frequency.value = hz;
+    g.gain.setValueAtTime(laut, start); g.gain.exponentialRampToValueAtTime(.0001, start + dauer);
+    q.connect(f); f.connect(g); g.connect(musikLaut);
+    q.start(start); q.stop(start + dauer + .02);
+  }
+
+  // Weiches E-Piano: Grundton plus leiser Oberton
+  function epiano(note, start, dauer, laut) {
+    spiele(musikLaut, "sine", freq(note), start, dauer, laut);
+    spiele(musikLaut, "triangle", freq(note) * 1.003, start, dauer * .7, laut * .35);
+  }
+
+  // Ein einzelner Ton: Wellenform, Höhe, Startzeit, Länge, Lautstärke
+  function spiele(ziel, welle, hz, start, dauer, laut, gleitenAuf = 0) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = welle;
+    o.frequency.setValueAtTime(hz, start);
+    if (gleitenAuf) o.frequency.exponentialRampToValueAtTime(gleitenAuf, start + dauer);
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(laut, start + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, start + dauer);
+    o.connect(g); g.connect(ziel);
+    o.start(start); o.stop(start + dauer + .05);
+  }
+
+  // Plant die Musik immer ein kleines Stück im Voraus
+  function planeMusik() {
+    const achtel = 30 / TEMPO;
+    while (naechsteZeit < audio.currentTime + .2) {
+      const takt = Math.floor(schlag / 8) % AKKORDE.length, a = schlag % 8;
+      const runde16 = Math.floor(schlag / 64) % 2;     // jede zweite Runde ohne Melodie: nur Beat
+      // "Swing": jede zweite Achtel kommt ein kleines bisschen später
+      const t = naechsteZeit + (a % 2 ? achtel * .16 : 0);
+      const [bass, akkord] = AKKORDE[takt];
+
+      if (a === 0) akkord.forEach(n => epiano(n, t, achtel * 7, .07));        // Akkord lang
+      if (a === 3) akkord.forEach(n => epiano(n + 12, t, achtel * 1.2, .03)); // kurzer Akkord-Tupfer
+      if (a === 0 || a === 5) spiele(musikLaut, "sine", freq(bass), t, achtel * (a === 0 ? 3 : 2), .32);
+      if (a === 0 || a === 5) spiele(musikLaut, "sine", 110, t, .3, .45, 42);  // Bassdrum
+      if (a === 2 || a === 6) trommel(t, "bandpass", 1800, .16, .18);         // Snare
+      trommel(t, "highpass", 7000, .05, a % 2 ? .05 : .08);                    // Hi-Hat
+
+      if (runde16 === 0) for (const [pos, note, laenge] of MELODIE[takt])
+        if (pos === a) epiano(note, t, achtel * laenge * 1.1, .12);
+
+      naechsteZeit += achtel;
+      schlag++;
+    }
+  }
+
+  function starteMusik() {
+    if (!musikAn || taktgeber) return;
+    audioBereit();
+    naechsteZeit = audio.currentTime + .1;
+    taktgeber = setInterval(planeMusik, 40);
+  }
+  function stoppeMusik() { clearInterval(taktgeber); taktgeber = null; }
+
+  const ton = {
+    plopp(kombo) {   // je höher die Kombo, desto höher der Ton
+      if (!audio) return;
+      const t = audio.currentTime, hz = freq(72 + Math.min(kombo - 1, 6) * 2);
+      spiele(gesamtLaut, "sine", hz, t, .18, .35, hz * 1.8);
+    },
+    spezial() {      // Glitzer-Arpeggio
+      if (!audio) return;
+      const t = audio.currentTime;
+      [84, 88, 91, 96].forEach((n, i) => spiele(gesamtLaut, "triangle", freq(n), t + i * .06, .25, .18));
+    },
+    wumms() {        // tiefer, weicher Rums
+      if (!audio) return;
+      const t = audio.currentTime;
+      spiele(gesamtLaut, "sine", 180, t, .35, .5, 50);
+    },
+    sieg() {         // kleine Fanfare
+      if (!audio) return;
+      const t = audio.currentTime + .05;
+      [[72, 0], [76, .12], [79, .24], [84, .36], [79, .52], [84, .64]].forEach(([n, d]) =>
+        spiele(gesamtLaut, "triangle", freq(n), t + d, d > .5 ? .6 : .2, .3));
+    },
+    schade() {       // abfallende Töne
+      if (!audio) return;
+      const t = audio.currentTime;
+      [[72, 0], [70, .18], [67, .36]].forEach(([n, d]) => spiele(gesamtLaut, "triangle", freq(n), t + d, .3, .22));
+    },
+  };
+
+  // Browser erlauben Ton erst nach dem ersten Klick: dann geht's los
+  document.addEventListener("pointerdown", () => { audioBereit(); starteMusik(); });
+  const musikKnopf = document.getElementById("musik-knopf");
+  function zeigeMusikKnopf() {
+    musikKnopf.textContent = musikAn ? "♪ Musik: an" : "♪ Musik: aus";
+    musikKnopf.classList.toggle("aus", !musikAn);
+  }
+  musikKnopf.onclick = () => {
+    musikAn = !musikAn;
+    localStorage.setItem("biskoti-musik", musikAn ? "an" : "aus");
+    if (musikAn) starteMusik(); else stoppeMusik();
+    zeigeMusikKnopf();
+  };
+  zeigeMusikKnopf();
+
+  // ---------- Start: Karte beim aktuellen Kapitel öffnen ----------
+  const aktuellesKapitel = Math.min(Math.floor((fortschritt.frei - 1) / RUNDEN_PRO_KAPITEL), KAPITEL.length - 1);
+  zeigeKarteScreen(aktuellesKapitel);
+  if (fortschritt.frei === 1) zeigeGeschichte(0, () => {});
 }
 </script>
 </body>

@@ -8,41 +8,57 @@ Ein Drei-gewinnt-Spiel aus dem **kiki.bros.bot**-Projekt mit Kiki, Mick, Joti un
 
 In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit dabei ist Biskoti, ihr kleiner Roboter mit Kopfhörern und Lorbeerkranz. Für die Lernpause wollte er Kekse backen – aber nach seinem Update spielt sein Backprogramm verrückt!
 
-| Kapitel | Ziel |
-|---|---|
-| 1. Biskotis Backprogramm | 12 Smarties-Kekse in 20 Zügen sammeln |
-| 2. Micks Sternenplan | 15 Sternkekse in 20 Zügen sammeln |
-| 3. Kekse im Mondschein | 15 Mondkekse in 22 Zügen sammeln |
+**5 Kapitel mit je 40 Runden = 200 Runden**
 
-Zum Schluss gibt es ein Picknick mit allen Keksen am See.
+| Kapitel | Ort | Lieblingskeks |
+|---|---|---|
+| 1. Biskotis Backprogramm | Bibliothek | Smarties-Keks |
+| 2. Micks Sternenplan | Küche | Sternkeks |
+| 3. Die Keks-Radtour | Radweg am See | Herzkeks |
+| 4. Spieleabend im Mondschein | Micks Zimmer | Mondkeks |
+| 5. Das große Picknick | am See | Blumenkeks |
+
+Jede Runde hat **30 Züge**. Die Ziele wechseln: Kekse einer Sorte sammeln, zwei Sorten sammeln, Punkte holen oder (ab Kapitel 2) rosa Zuckerguss entfernen. Die Runden werden langsam schwieriger.
 
 ## Spielregeln
 
 - Tausche zwei benachbarte Kekse – durch Anklicken oder Wischen.
 - **3 gleiche** in einer Reihe verschwinden (10 Punkte pro Keks).
-- **4er-Reihe:** +40 Bonus · **5er-Reihe:** +100 Bonus
-- **Über Eck** (L- oder T-Form): +60 Bonus
 - **Kombo:** Entstehen danach von selbst neue Reihen, zählen die Punkte doppelt, dreifach …
 - Der **Tipp**-Knopf zeigt einen möglichen Zug. Geht kein Zug mehr, wird neu gemischt.
+- Für jede geschaffte Runde gibt es 1 bis 3 Sterne – je mehr Züge übrig, desto mehr Sterne.
 
-## Die Kekse
+## Spezial-Steine
 
-Smarties-Keks · Sternkeks · Mondkeks · Herzkeks · Doppelkeks · Blumenkeks
+| So entsteht er | Spezial-Stein | Wirkung |
+|---|---|---|
+| 4 in einer Reihe | 🧁 Muffin | räumt die ganze Reihe und Spalte ab |
+| über Eck (L- oder T-Form) | 🧁 Cupcake | räumt alles rundherum ab |
+| 5 in einer Reihe | 🎂 Torte | alle Kekse der getauschten Sorte verschwinden |
+
+**Benutzen:** Spezial-Stein mit irgendeinem Nachbarn tauschen – er wirkt sofort.
+
+## Extras
+
+- Bunter **Streusel-Regen** nach jeder geschafften Runde
+- Entspannte **Lo-Fi-Musik** und Geräusche (Knopf oben rechts: Musik an/aus)
+- Der Fortschritt wird im Browser gespeichert
 
 ## Technik
 
 - Eine einzige Datei: `index.html` mit HTML, CSS und JavaScript – ohne Frameworks oder Bibliotheken
-- Die Kekse sind als SVG direkt im Code gezeichnet
-- Bilder im WebP-Format für kurze Ladezeiten
-- Veröffentlicht mit GitHub Pages
+- Kekse, Muffins und Torte sind als SVG direkt im Code gezeichnet
+- Musik und Geräusche erzeugt der Browser selbst (Web Audio API) – keine Musikdateien nötig
+- Streusel-Regen mit Canvas
+- Bilder im WebP-Format, veröffentlicht mit GitHub Pages
 
 ## Dateien
 
 | Datei | Inhalt |
 |---|---|
 | `index.html` | Das komplette Spiel |
-| `kiki.webp`, `mick.webp`, `joti.webp`, `biskoti.webp` | Köpfe der Figuren für die Geschichte |
-| `bibliothek.webp`, `kueche.webp`, `see.webp` | Szenenbilder für die Kapitel |
+| `kiki.webp`, `mick.webp`, `joti.webp`, `biskoti.webp` | Köpfe der Figuren |
+| `bibliothek.webp`, `kueche.webp`, `fahrrad.webp`, `zocken.webp`, `see.webp` | Szenenbilder der Kapitel |
 
 ---
 
