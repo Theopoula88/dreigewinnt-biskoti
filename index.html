@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>kiki.bros.bot – Drei gewinnt</title>
+<!-- Web-App: Name, Symbol und Farbe für "App installieren" -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#6a3fd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Keks-Chaos">
 <style>
   /* ---------- Farben & Grundlayout ---------- */
   :root {
@@ -1261,6 +1268,9 @@
   const aktuellesKapitel = Math.min(Math.floor((fortschritt.frei - 1) / RUNDEN_PRO_KAPITEL), KAPITEL.length - 1);
   zeigeKarteScreen(aktuellesKapitel);
   if (fortschritt.frei === 1) zeigeGeschichte(0, () => {});
+
+  // ---------- Web-App: Offline-Speicher anmelden ----------
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
 </body>

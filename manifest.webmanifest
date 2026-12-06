@@ -1,0 +1,17 @@
+{
+  "name": "Biskotis Keks-Chaos – Drei gewinnt",
+  "short_name": "Keks-Chaos",
+  "description": "Drei-gewinnt-Spiel mit Kiki, Mick, Joti und dem Roboter Biskoti – 5 Kapitel, 200 Runden.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3efff",
+  "theme_color": "#6a3fd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
