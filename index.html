@@ -52,7 +52,7 @@
     box-shadow: 0 8px 24px rgba(60, 40, 140, .25); margin-bottom: 12px;
     aspect-ratio: 16 / 8; background: linear-gradient(160deg, #241a6b, #4b2fb8);
   }
-  .kapitel-kopf img.banner { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kapitel-kopf img.banner { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
   .kapitel-kopf .nacht { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
     background: radial-gradient(circle at 75% 25%, #fff6c9 0 6%, transparent 7%),
                 radial-gradient(circle at 20% 30%, #fff 0 .6%, transparent 1%), radial-gradient(circle at 40% 15%, #fff 0 .5%, transparent 1%),
@@ -205,7 +205,7 @@
   .gesichter { display: flex; justify-content: center; gap: 6px; }
   .gesichter img { width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
   .gesichter img.gross { width: 76px; height: 76px; }
-  .szene { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; margin-bottom: 10px; display: block; }
+  .szene { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 22%; border-radius: 14px; margin-bottom: 10px; display: block; }
   .sterne-gross { font-size: 2.6rem; letter-spacing: 4px; margin: 4px 0 8px; }
   .sterne-gross span { display: inline-block; color: #e2ddf3; }
   .sterne-gross span.an { color: var(--gold); text-shadow: 0 2px 0 #d99a00; animation: stern .5s ease-out backwards; }
@@ -361,13 +361,13 @@
       text: "Abends machen es sich Mick und Biskoti auf dem großen blauen Sitzsack gemütlich – mit Popcorn, Controller und einem Blumenkranz für Biskoti. Draußen geht der Mond auf. Da findet Mick hinten an Biskoti den großen Neustart-Knopf! Damit der Neustart klappt, braucht Biskoti noch die Mondkekse – die backt er am liebsten.",
     },
     {
-      titel: "Das große Picknick", bilder: ["kiki", "mick", "joti", "biskoti"], szene: "see.webp", sprecher: "biskoti", lieblingskeks: "blume",
+      titel: "Das große Picknick", bilder: ["kiki", "mick", "joti", "biskoti"], szene: "see.jpg", sprecher: "biskoti", lieblingskeks: "blume",
       text: "Biskoti ist fast wieder ganz der Alte! Für das große Picknick am See möchte er einen riesigen Teller mit allen Keksen backen – ganz besonders mit Blumenkeksen. Das wird die schwierigste Backrunde von allen. Hilfst du ein letztes Mal?",
     },
   ];
   const ENDE = {
     titel: "Alle 200 Runden geschafft!",
-    bilder: ["kiki", "mick", "biskoti", "joti"], szene: "see.webp",
+    bilder: ["kiki", "mick", "biskoti", "joti"], szene: "see.jpg",
     text: "Biskoti blinzelt, lächelt und sagt: „Hallo Kiki, hallo Mick, hallo Joti!“ Sein Speicher ist wieder in Ordnung. Dann zaubert er einen ganzen Teller Kekse hervor – mit Smarties, Sternen, Herzen, Monden und Blumen, alle voller bunter Streusel. Beim Picknick am See springt Mick ins Wasser, Kiki checkt auf ihrer Uhr, wie weit er geschwommen ist – und Biskoti spielt Musik aus seinen Kopfhörern. Danke fürs Helfen!",
   };
   const GESAMT_RUNDEN = KAPITEL.length * RUNDEN_PRO_KAPITEL;   // 200
