@@ -58,7 +58,7 @@ Jede Runde hat **30 Züge**. Die Ziele wechseln: Kekse einer Sorte sammeln, zwei
 |---|---|
 | `index.html` | Das komplette Spiel |
 | `kiki.webp`, `mick.webp`, `joti.webp`, `biskoti.webp` | Köpfe der Figuren |
-| `bibliothek.webp`, `kueche.webp`, `fahrrad.webp`, `zocken.webp`, `see.webp` | Szenenbilder der Kapitel |
+| `bibliothek.webp`, `kueche.webp`, `fahrrad.webp`, `zocken.jpg`, `see.webp` | Szenenbilder der Kapitel |
 
 ---
 
