@@ -1301,6 +1301,8 @@
   // Plant die Musik immer ein kleines Stück im Voraus
   function planeMusik() {
     const achtel = 30 / TEMPO;
+    // War der Taktgeber kurz eingeschlafen, nicht alle verpassten Töne auf einmal nachspielen
+    if (naechsteZeit < audio.currentTime) naechsteZeit = audio.currentTime + .05;
     while (naechsteZeit < audio.currentTime + .2) {
       const takt = Math.floor(schlag / 8) % AKKORDE.length, a = schlag % 8;
       const runde16 = Math.floor(schlag / 64) % 2;     // jede zweite Runde ohne Melodie: nur Beat
@@ -1324,12 +1326,26 @@
   }
 
   function starteMusik() {
-    if (!musikAn || taktgeber) return;
+    if (!musikAn || taktgeber || document.hidden) return;
     audioBereit();
+    musikLaut.gain.setValueAtTime(.35, audio.currentTime);
     naechsteZeit = audio.currentTime + .1;
     taktgeber = setInterval(planeMusik, 40);
   }
-  function stoppeMusik() { clearInterval(taktgeber); taktgeber = null; }
+  function stoppeMusik() {
+    clearInterval(taktgeber); taktgeber = null;
+    // Schon geplante Töne sofort stumm schalten, damit die Musik wirklich gleich aus ist
+    if (musikLaut) musikLaut.gain.setValueAtTime(0, audio.currentTime);
+  }
+
+  // Spiel verlassen (andere App, Startbildschirm, Handy gesperrt): alles leise.
+  // Beim Zurückkommen geht die Musik wieder an, wenn sie eingeschaltet war.
+  document.addEventListener("visibilitychange", () => {
+    if (!audio) return;
+    if (document.hidden) { stoppeMusik(); audio.suspend(); }
+    else { audio.resume(); starteMusik(); }
+  });
+  window.addEventListener("pagehide", () => { if (audio) { stoppeMusik(); audio.suspend(); } });
 
   const ton = {
     plopp(kombo) {   // je höher die Kombo, desto höher der Ton
