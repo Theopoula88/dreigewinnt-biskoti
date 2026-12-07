@@ -23,10 +23,21 @@ In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit
 | 1. Biskotis Backprogramm | Bibliothek | Smarties-Keks |
 | 2. Micks Sternenplan | Küche | Sternkeks |
 | 3. Die Keks-Radtour | Radweg am See | Herzkeks |
-| 4. Spieleabend im Mondschein | Micks Zimmer | Mondkeks |
+| 4. Spielenachmittag bei Mick | Micks Zimmer | Mondkeks |
 | 5. Das große Picknick | am See | Blumenkeks |
 
 Jede Runde hat **30 Züge**. Die Ziele wechseln: Kekse einer Sorte sammeln, zwei Sorten sammeln, Punkte holen oder (ab Kapitel 2) rosa Zuckerguss entfernen. Die Runden werden langsam schwieriger.
+
+## Hindernisse
+
+| Hindernis | Ab wann | So wird man es los |
+|---|---|---|
+| 🥫 **Keksdose** | ab Runde 3 | Kekse direkt daneben abräumen oder mit einem Spezial-Stein treffen. Dosen lassen sich nicht verschieben. |
+| 🎀 **Keksdose mit Schleife** | ab Kapitel 2 | braucht 2 Treffer: erst geht die Schleife ab, dann die Dose auf |
+| **Rosa Zuckerguss** | ab Kapitel 2 | auf dem Feld Kekse abräumen |
+| **Dicker Zuckerguss** (dunkelrosa, gestreift) | ab Kapitel 3 | braucht 2 Treffer auf demselben Feld |
+
+Liegen Hindernisse auf dem Feld, müssen sie **zusätzlich zum Ziel** alle entfernt werden.
 
 ## Spielregeln
 

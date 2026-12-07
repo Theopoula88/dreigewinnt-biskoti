@@ -138,7 +138,14 @@
                 linear-gradient(160deg, #ffd6ec, #ff9fcf);
     box-shadow: inset 0 -3px 0 rgba(214, 70, 140, .35);
   }
+  .glasur.dick::before {   /* dicker Zuckerguss: 2 Treffer nötig */
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.8) 0 8%, transparent 9%),
+                repeating-linear-gradient(135deg, rgba(255,255,255,.35) 0 3px, transparent 3px 9px),
+                linear-gradient(160deg, #ff8cc4, #e0438f);
+    box-shadow: inset 0 -4px 0 rgba(150, 20, 80, .45);
+  }
   .glasur.weg { transform: scale(1.4); opacity: 0; }
+  .stein.dose { cursor: not-allowed; }
   .stein {
     position: absolute; width: 12.5%; height: 12.5%; padding: 3px; cursor: pointer; z-index: 1;
     transition: top .25s ease-in, left .2s ease, transform .2s ease, opacity .2s ease;
@@ -364,8 +371,8 @@
       text: "Am Wochenende machen alle eine Radtour am See entlang. Biskoti fährt auf seinem kleinen blauen Rad mit – und hat die Kekse in den Rucksack gepackt. Doch bei jeder Kurve hüpfen Herzkekse heraus! Kiki zählt auf ihrer Uhr mit, wie viele schon eingesammelt sind.",
     },
     {
-      titel: "Spieleabend im Mondschein", bilder: ["mick", "biskoti"], szene: "zocken.jpg", sprecher: "mick", lieblingskeks: "mond",
-      text: "Abends machen es sich Mick und Biskoti auf dem großen blauen Sitzsack gemütlich – mit Popcorn, Controller und einem Blumenkranz für Biskoti. Draußen geht der Mond auf. Da findet Mick hinten an Biskoti den großen Neustart-Knopf! Damit der Neustart klappt, braucht Biskoti noch die Mondkekse – die backt er am liebsten.",
+      titel: "Spielenachmittag bei Mick", bilder: ["mick", "biskoti"], szene: "zocken.jpg", sprecher: "mick", lieblingskeks: "mond",
+      text: "An einem sonnigen Nachmittag machen es sich Mick und Biskoti auf dem großen blauen Sitzsack in Micks Zimmer gemütlich. Die Sonne scheint durchs Fenster, das „Good Vibes“-Schild leuchtet blau, der Controller liegt bereit – und Biskoti trägt einen Blumenkranz. Mitten im Spiel findet Mick hinten an Biskoti den großen Neustart-Knopf! Damit der Neustart klappt, braucht Biskoti noch Mondkekse – die backt er am liebsten, auch wenn draußen die Sonne scheint.",
     },
     {
       titel: "Das große Picknick", bilder: ["kiki", "mick", "joti", "biskoti"], szene: "see.jpg", sprecher: "biskoti", lieblingskeks: "blume",
@@ -401,34 +408,46 @@
     if (art === "glasur" && kap === 0) art = "zwei";   // Zuckerguss erst ab Kapitel 2
     if (i === 0) art = "lieblings";                    // jedes Kapitel startet mit dem Lieblingskeks
 
-    const r = { nr, kap, sorten, glasur: null };
+    const r = { nr, kap, sorten, glasur: null, dosen: null, zuege: 30 };   // jede Runde: 30 Züge
     if (art === "lieblings" || art === "sorte") {
       const typ = art === "lieblings" ? lieblings : wahl();
-      r.ziel = { art: "sammeln", typen: { [typ]: 9 + Math.round(d * 8) + (i % 3) } };
-      r.zuege = 30;                                   // jede Runde: 30 Züge
+      r.ziel = { art: "sammeln", typen: { [typ]: 15 + Math.round(d * 15) + (i % 3) } };
     } else if (art === "zwei") {
       const a = lieblings, b = wahl();
-      const n = 6 + Math.round(d * 6);
+      const n = 10 + Math.round(d * 10);
       r.ziel = { art: "sammeln", typen: { [a]: n, [b]: n } };
-      r.zuege = 30;                                   // jede Runde: 30 Züge
     } else if (art === "punkte") {
-      r.ziel = { art: "punkte", punkte: Math.round((700 + nr * 6) / 50) * 50 };
-      r.zuege = 30;                                   // jede Runde: 30 Züge
+      r.ziel = { art: "punkte", punkte: Math.round((1200 + nr * 10) / 50) * 50 };
     } else {
-      // Zuckerguss-Muster, spiegelgleich links und rechts
-      const anzahl = 8 + Math.round(d * 16);
-      r.glasur = Array.from({ length: N }, () => Array(N).fill(false));
-      let gesetzt = 0;
-      while (gesetzt < anzahl) {
-        const z = Math.floor(zufall() * N), s = Math.floor(zufall() * (N / 2));
-        if (r.glasur[z][s]) continue;
-        r.glasur[z][s] = r.glasur[z][N - 1 - s] = true;
-        gesetzt += 2;
-      }
-      r.ziel = { art: "glasur", anzahl: gesetzt };
-      r.zuege = 30;                                   // jede Runde: 30 Züge
+      // Zuckerguss-Runde: viele Felder, ab Kapitel 3 auch dicker Guss (2 Treffer)
+      r.ziel = { art: "glasur" };
+      r.glasur = muster(zufall, 14 + 2 * Math.round(d * 9), kap >= 2 ? .2 + d * .4 : 0, null, 0);
     }
+    // Extra-Zuckerguss in manchen anderen Runden (ab Kapitel 2)
+    if (!r.glasur && kap >= 1 && i % 3 === 0)
+      r.glasur = muster(zufall, 4 + 2 * Math.round(d * 4), kap >= 3 ? .3 : 0, null, 0);
+    // Keksdosen ab Runde 3 in den meisten Runden – ab Kapitel 2 auch mit Schleife (2 Treffer)
+    if (nr >= 3 && i % 4 !== 1)
+      r.dosen = muster(zufall, 2 + 2 * Math.round(d * 4), kap >= 1 ? .25 + d * .5 : 0, r.glasur, 2);
+    // Alle Hindernisse müssen zusätzlich weg, damit die Runde geschafft ist
+    const zaehle = (m) => m ? m.flat().filter(v => v > 0).length : 0;
+    r.ziel.glasur = zaehle(r.glasur);
+    r.ziel.dosen = zaehle(r.dosen);
     return r;
+  }
+
+  // Wählt "anzahl" Felder spiegelgleich (links und rechts) aus.
+  // Wert 1 = ein Treffer nötig, 2 = zwei Treffer (Anteil "dick"). Felder in "besetzt" bleiben frei.
+  function muster(zufall, anzahl, dick, besetzt, abZeile) {
+    const m = Array.from({ length: N }, () => Array(N).fill(0));
+    let gesetzt = 0, versuche = 0;
+    while (gesetzt < anzahl && versuche++ < 1000) {
+      const z = abZeile + Math.floor(zufall() * (N - abZeile)), s = Math.floor(zufall() * (N / 2));
+      if (m[z][s] || (besetzt && besetzt[z][s])) continue;
+      m[z][s] = m[z][N - 1 - s] = zufall() < dick ? 2 : 1;
+      gesetzt += 2;
+    }
+    return m;
   }
 
   // ---------- 4. Fortschritt im Browser speichern ----------
@@ -441,8 +460,8 @@
   const N = 8;                         // 8 x 8 Felder
   const feldEl = document.getElementById("feld");
   let raster = [];                     // raster[zeile][spalte] = { typ, el, spezial }
-  let glasur = [];                     // glasur[zeile][spalte] = Element oder null
-  let runde = null, zuege = 0, punkte = 0, gesammelt = {}, glasurWeg = 0;
+  let glasur = [];                     // glasur[zeile][spalte] = { el, stufe } oder null
+  let runde = null, zuege = 0, punkte = 0, gesammelt = {}, glasurWeg = 0, dosenWeg = 0;
   let beschaeftigt = false;            // während Animationen keine Eingaben
   let gewaehlt = null;                 // angeklickter Stein [z, s]
 
@@ -502,12 +521,36 @@
   function neuerStein(typ, z, s, startZeile = z) {
     const el = document.createElement("div");
     el.className = "stein";
-    el.innerHTML = symbolHTML(typ);
+    el.innerHTML = typ === "dose" ? "" : symbolHTML(typ);   // Dosen bekommen ihr Bild in neueDose()
     const stein = { typ, el, spezial: null };
     setzePosition(el, startZeile, s);   // erst oben (außerhalb) ...
     feldEl.appendChild(el);
     if (startZeile !== z) requestAnimationFrame(() => requestAnimationFrame(() => setzePosition(el, z, s))); // ... dann fallen lassen
     return stein;
+  }
+
+  // ---------- Keksdosen: Hindernis-Kacheln ----------
+  // Sie lassen sich nicht tauschen. Werden direkt daneben Kekse abgeräumt (oder trifft sie
+  // ein Spezial-Stein), bekommen sie einen Treffer. Dosen mit Schleife brauchen 2 Treffer.
+  function doseHTML(stufe, klasse = "symbol") {
+    const schleife = stufe > 1
+      ? '<rect x="17.5" y="10" width="5" height="24" fill="#ff4d8d"/><path d="M20 10l-8-6v10zM20 10l8-6v10z" fill="#ff4d8d" stroke="#d6337a" stroke-width=".8"/><circle cx="20" cy="10" r="2.4" fill="#ff8cc0"/>'
+      : "";
+    return `<div class="${klasse} keks" role="img" aria-label="Keksdose">` +
+      '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="33" rx="15" ry="4.5" fill="#2b5fb8"/>' +
+      '<rect x="5" y="15" width="30" height="18" fill="#3b82f6"/>' +
+      '<path d="M5 22h30M5 28h30" stroke="#9fd4ff" stroke-width="1.6"/>' +
+      '<circle cx="20" cy="25" r="4.5" fill="#e0a96d" stroke="#b77b45"/><circle cx="18.5" cy="24" r=".9" fill="#5a3a1e"/><circle cx="21.5" cy="26.5" r=".9" fill="#5a3a1e"/>' +
+      '<ellipse cx="20" cy="15" rx="16" ry="5.5" fill="#60a5fa" stroke="#2b5fb8" stroke-width="1"/>' +
+      '<ellipse cx="20" cy="14.2" rx="11" ry="3.2" fill="#93c5fd"/>' + schleife + '</svg></div>';
+  }
+
+  function neueDose(stufe, z, s, startZeile = z) {
+    const st = neuerStein("dose", z, s, startZeile);
+    st.dose = stufe;
+    st.el.classList.add("dose");
+    st.el.innerHTML = doseHTML(stufe);
+    return st;
   }
 
   function legeGlasur() {
@@ -516,24 +559,33 @@
       glasur[z] = [];
       for (let s = 0; s < N; s++) {
         glasur[z][s] = null;
-        if (runde.glasur && runde.glasur[z][s]) {
+        const stufe = runde.glasur ? runde.glasur[z][s] : 0;
+        if (stufe) {
           const el = document.createElement("div");
-          el.className = "glasur";
+          el.className = "glasur" + (stufe > 1 ? " dick" : "");
           setzePosition(el, z, s);
           feldEl.appendChild(el);
-          glasur[z][s] = el;
+          glasur[z][s] = { el, stufe };
         }
       }
     }
   }
 
-  // Startfeld ohne fertige Dreier-Reihen (Zuckerguss bleibt liegen)
+  // Startfeld ohne fertige Dreier-Reihen (Zuckerguss und Keksdosen bleiben liegen)
   function fuelleFeld() {
-    feldEl.querySelectorAll(".stein").forEach(e => e.remove());
+    // Beim Neu-Mischen bleiben vorhandene Keksdosen an ihrem Platz
+    const alteDosen = raster.length ? raster.map(reihe => reihe.map(st => st && st.dose ? st : null)) : null;
+    feldEl.querySelectorAll(".stein:not(.dose)").forEach(e => e.remove());
     raster = [];
     for (let z = 0; z < N; z++) {
       raster[z] = [];
       for (let s = 0; s < N; s++) {
+        if (alteDosen) {
+          if (alteDosen[z][s]) { raster[z][s] = alteDosen[z][s]; continue; }
+        } else if (runde.dosen && runde.dosen[z][s]) {
+          raster[z][s] = neueDose(runde.dosen[z][s], z, s, z - N);
+          continue;
+        }
         let typ;
         do { typ = zufallsTyp(); } while (
           (s >= 2 && raster[z][s-1].typ === typ && raster[z][s-2].typ === typ) ||
@@ -583,18 +635,24 @@
   }
 
   // Die Torte gehört zu keiner Sorte: sie bekommt einen eigenen Namen, damit sie nie in einer Reihe zählt
-  const typenRaster = () => raster.map((reihe, z) => reihe.map((st, s) => st.spezial === "torte" ? "torte" + z + s : st.typ));
+  // Torten und Keksdosen bekommen eine eigene Kennung, damit sie nie eine Reihe bilden
+  const typenRaster = () => raster.map((reihe, z) => reihe.map((st, s) =>
+    st.spezial === "torte" || st.dose ? st.typ + z + s : st.typ));
+  const NACHBARN = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+  const imFeld = (z, s) => z >= 0 && z < N && s >= 0 && s < N;
 
   // Gibt es noch einen Tausch, der eine Reihe ergibt?
   function findeMoeglichenZug() {
-    // Spezial-Steine kann man immer mit einem Nachbarn tauschen
+    // Spezial-Steine kann man immer mit einem Nachbarn tauschen (aber nicht mit einer Keksdose)
     for (let z = 0; z < N; z++) for (let s = 0; s < N; s++)
-      if (raster[z][s].spezial) return [[z, s], s < N - 1 ? [z, s + 1] : [z, s - 1]];
+      if (raster[z][s].spezial) for (const [dz, ds] of NACHBARN)
+        if (imFeld(z + dz, s + ds) && !raster[z + dz][s + ds].dose) return [[z, s], [z + dz, s + ds]];
     const t = typenRaster();
     for (let z = 0; z < N; z++) for (let s = 0; s < N; s++) {
       for (const [dz, ds] of [[0,1],[1,0]]) {
         const z2 = z + dz, s2 = s + ds;
         if (z2 >= N || s2 >= N) continue;
+        if (raster[z][s].dose || raster[z2][s2].dose) continue;
         [t[z][s], t[z2][s2]] = [t[z2][s2], t[z][s]];
         const treffer = findeReihen(t).alle.size > 0;
         [t[z][s], t[z2][s2]] = [t[z2][s2], t[z][s]];
@@ -606,8 +664,15 @@
 
   // ---------- 8. Tauschen ----------
   async function tausche(a, b) {
-    beschaeftigt = true;
     const [z1, s1] = a, [z2, s2] = b;
+    // Keksdosen lassen sich nicht verschieben: kurz wackeln und nichts tun
+    const dose = [raster[z1][s1], raster[z2][s2]].find(st => st.dose);
+    if (dose) {
+      dose.el.classList.remove("tipp"); void dose.el.offsetWidth; dose.el.classList.add("tipp");
+      dose.el.addEventListener("animationend", () => dose.el.classList.remove("tipp"), { once: true });
+      return;
+    }
+    beschaeftigt = true;
     [raster[z1][s1], raster[z2][s2]] = [raster[z2][s2], raster[z1][s1]];
     setzePosition(raster[z1][s1].el, z1, s1); setzePosition(raster[z2][s2].el, z2, s2);
     await warte(230);
@@ -683,7 +748,7 @@
   // Welche Sorte gibt es gerade am häufigsten? (für eine Torte, die "mitgerissen" wird)
   function haeufigsteSorte() {
     const zaehler = {};
-    for (const reihe of raster) for (const st of reihe) if (st.typ !== "torte") zaehler[st.typ] = (zaehler[st.typ] || 0) + 1;
+    for (const reihe of raster) for (const st of reihe) if (st.typ !== "torte" && !st.dose) zaehler[st.typ] = (zaehler[st.typ] || 0) + 1;
     return Object.entries(zaehler).sort((a, b) => b[1] - a[1])[0][0];
   }
 
@@ -741,6 +806,28 @@
           for (let zz = 0; zz < N; zz++) for (let ss = 0; ss < N; ss++) if (raster[zz][ss].typ === sorte) dazu(zz + "," + ss);
         }
       }
+
+      // Keksdosen: ein Treffer, wenn direkt daneben Kekse verschwinden oder ein Spezial-Stein sie erwischt
+      const getroffen = new Set();
+      for (const k of weg) {
+        const [z, s] = k.split(",").map(Number);
+        if (raster[z][s].dose) { getroffen.add(k); continue; }
+        for (const [dz, ds] of NACHBARN)
+          if (imFeld(z + dz, s + ds) && raster[z + dz][s + ds].dose) getroffen.add((z + dz) + "," + (s + ds));
+      }
+      let dosenAuf = 0;
+      for (const k of getroffen) {
+        const [z, s] = k.split(",").map(Number);
+        const st = raster[z][s];
+        st.dose--;
+        if (st.dose <= 0) { weg.add(k); dosenWeg++; dosenAuf++; }
+        else {                                     // Schleife ab, Dose bleibt noch liegen
+          weg.delete(k);
+          st.el.innerHTML = doseHTML(st.dose);
+          st.el.classList.remove("tipp"); void st.el.offsetWidth; st.el.classList.add("tipp");
+        }
+      }
+      if (dosenAuf) zeigeMeldung(dosenAuf > 1 ? dosenAuf + " Dosen auf!" : "Dose auf!");
       for (const k of neue.keys()) weg.delete(k);
 
       // c) Punkte: 10 pro Keks, mal Kombo, plus Boni
@@ -750,6 +837,7 @@
       if (arten.includes("cupcake")) { bonus += 60; zeigeMeldung("Cupcake! +60"); }
       if (arten.includes("muffin")) { bonus += 40; zeigeMeldung("Muffin! +40"); }
       if (explosionen) bonus += 50 * explosionen;
+      bonus += 30 * dosenAuf;
       if (kombo > 1) zeigeMeldung("Kombo x" + kombo);
       punkte += weg.size * 10 * kombo + bonus;
 
@@ -764,9 +852,11 @@
       for (const k of weg) {
         const [z, s] = k.split(",").map(Number);
         const st = raster[z][s];
-        if (st.typ !== "torte") gesammelt[st.typ] = (gesammelt[st.typ] || 0) + 1;
+        if (st.typ !== "torte" && !st.dose) gesammelt[st.typ] = (gesammelt[st.typ] || 0) + 1;
         st.el.classList.add("weg");
-        if (glasur[z][s]) { glasur[z][s].classList.add("weg"); glasurWeg++; const g = glasur[z][s]; glasur[z][s] = null; setTimeout(() => g.remove(), 300); }
+        const g = glasur[z][s];
+        if (g && g.stufe > 1) { g.stufe--; g.el.classList.remove("dick"); }   // dicker Guss: erst eine Schicht ab
+        else if (g) { g.el.classList.add("weg"); glasurWeg++; glasur[z][s] = null; setTimeout(() => g.el.remove(), 300); }
         streuselPuff(feldBox.left + (s + .5) * feldBox.width / N, feldBox.top + (z + .5) * feldBox.height / N, weg.size > 12 ? 2 : 5);
       }
       for (const [k, art] of neue) {
@@ -821,16 +911,15 @@
     document.getElementById("zuege").textContent = zuege;
     document.getElementById("punkte").textContent = punkte;
     const ziel = runde.ziel, zielEl = document.getElementById("ziel");
-    if (ziel.art === "sammeln") {
-      zielEl.innerHTML = Object.entries(ziel.typen).map(([typ, n]) => {
-        const hab = Math.min(gesammelt[typ] || 0, n);
-        return `<span class="${hab >= n ? "ok" : ""}">${symbolHTML(typ, "symbol mini")}${hab >= n ? "✓" : hab + "/" + n}</span>`;
-      }).join("");
-    } else if (ziel.art === "punkte") {
-      zielEl.innerHTML = `<span class="${punkte >= ziel.punkte ? "ok" : ""}">${Math.min(punkte, ziel.punkte)}/${ziel.punkte}</span>`;
-    } else {
-      zielEl.innerHTML = `<span><i class="glasur-mini"></i>${Math.min(glasurWeg, ziel.anzahl)}/${ziel.anzahl}</span>`;
-    }
+    const anzeige = (bild, hab, n) => `<span class="${hab >= n ? "ok" : ""}">${bild}${hab >= n ? "✓" : Math.min(hab, n) + "/" + n}</span>`;
+    let html = "";
+    if (ziel.art === "sammeln")
+      html = Object.entries(ziel.typen).map(([typ, n]) => anzeige(symbolHTML(typ, "symbol mini"), gesammelt[typ] || 0, n)).join("");
+    else if (ziel.art === "punkte")
+      html = anzeige("", punkte, ziel.punkte);
+    if (ziel.glasur) html += anzeige('<i class="glasur-mini"></i>', glasurWeg, ziel.glasur);
+    if (ziel.dosen) html += anzeige(doseHTML(1, "symbol mini"), dosenWeg, ziel.dosen);
+    zielEl.innerHTML = html;
   }
 
   function zeigeMeldung(text) {
@@ -849,13 +938,14 @@
   }
 
   function zielText(r) {
-    const z = r.ziel;
-    if (z.art === "sammeln") {
-      const teile = Object.entries(z.typen).map(([typ, n]) => `${n} ${symbol(typ).mehrzahl}`);
-      return `Ziel: Sammle ${teile.join(" und ")} in ${r.zuege} Zügen`;
-    }
-    if (z.art === "punkte") return `Ziel: Hol ${z.punkte} Punkte in ${r.zuege} Zügen`;
-    return `Ziel: Entferne den rosa Zuckerguss von ${z.anzahl} Feldern in ${r.zuege} Zügen`;
+    const z = r.ziel, teile = [];
+    if (z.art === "sammeln") teile.push("sammle " + Object.entries(z.typen).map(([typ, n]) => `${n} ${symbol(typ).mehrzahl}`).join(" und "));
+    if (z.art === "punkte") teile.push(`hol ${z.punkte} Punkte`);
+    if (z.glasur) teile.push(`entferne den rosa Zuckerguss von ${z.glasur} Feldern`);
+    if (z.dosen) teile.push(`öffne ${z.dosen} Keksdosen`);
+    let text = teile.length > 1 ? teile.slice(0, -1).join(", ") + " und " + teile[teile.length - 1] : teile[0];
+    text = text[0].toUpperCase() + text.slice(1);
+    return `Ziel: ${text} in ${r.zuege} Zügen`;
   }
 
   // Fenster öffnen: Geschichte, Sieg, Niederlage
@@ -931,11 +1021,31 @@
   // Erste Runde eines Kapitels: erst die Geschichte zeigen
   function waehleRunde(nr) {
     const r = rundenDaten(nr);
+    const los = () => erklaereNeues(r, () => starteRunde(nr));
     if ((nr - 1) % RUNDEN_PRO_KAPITEL === 0) {
       const k = KAPITEL[r.kap];
       zeigeFenster({ titel: `Kapitel ${r.kap + 1}: ${k.titel}`, text: k.text, bilder: k.bilder, szene: k.szene,
-                     ziel: zielText(r), knopf: "Los geht's!", aktion: () => starteRunde(nr) });
-    } else starteRunde(nr);
+                     ziel: zielText(r), knopf: "Los geht's!", aktion: los });
+    } else los();
+  }
+
+  // Taucht ein neues Hindernis zum ersten Mal auf, erklärt Biskoti es kurz (nur einmal)
+  const NEUES = [
+    { id: "dosen", gibt: r => r.ziel.dosen > 0, titel: "Neu: Keksdosen!",
+      text: "Biskoti hat Kekse in blaue Dosen gepackt. Die Dosen kann man nicht verschieben. Räum direkt daneben Kekse ab – dann springt der Deckel auf! Muffins, Cupcakes und Torten helfen auch." },
+    { id: "dosen2", gibt: r => r.dosen && r.dosen.flat().includes(2), titel: "Dosen mit Schleife!",
+      text: "Manche Keksdosen haben jetzt eine rosa Schleife. Beim ersten Treffer geht die Schleife ab, beim zweiten die Dose auf." },
+    { id: "dick", gibt: r => r.glasur && r.glasur.flat().includes(2), titel: "Dicker Zuckerguss!",
+      text: "Der dunkelrosa Zuckerguss ist besonders dick. Du musst zweimal auf diesem Feld Kekse abräumen, bis er ganz weg ist." },
+  ];
+  function erklaereNeues(r, weiter) {
+    fortschritt.gesehen = fortschritt.gesehen || {};
+    const neu = NEUES.find(n => n.gibt(r) && !fortschritt.gesehen[n.id]);
+    if (!neu) return weiter();
+    fortschritt.gesehen[neu.id] = true;
+    speichern();
+    zeigeFenster({ titel: neu.titel, text: neu.text, bilder: ["biskoti"], ziel: zielText(r),
+                   knopf: "Alles klar!", aktion: () => erklaereNeues(r, weiter) });
   }
 
   // ---------- 12. Runde starten, gewinnen, verlieren ----------
@@ -943,13 +1053,14 @@
     runde = rundenDaten(nr);
     karteKapitel = runde.kap;
     zuege = runde.zuege;
-    punkte = 0; gesammelt = {}; glasurWeg = 0; gewaehlt = null;
+    punkte = 0; gesammelt = {}; glasurWeg = 0; dosenWeg = 0; gewaehlt = null;
     document.getElementById("karte-screen").hidden = true;
     document.getElementById("spiel-screen").hidden = false;
     const sprecher = FIGUREN[KAPITEL[runde.kap].sprecher];
     document.getElementById("sprecher-bild").src = sprecher.bild;
     document.getElementById("sprecher-bild").alt = sprecher.name;
     feldEl.innerHTML = "";
+    raster = [];
     legeGlasur();
     fuelleFeld();
     zeigeHUD();
@@ -958,9 +1069,9 @@
 
   function zielErreicht() {
     const z = runde.ziel;
-    if (z.art === "sammeln") return Object.entries(z.typen).every(([typ, n]) => (gesammelt[typ] || 0) >= n);
-    if (z.art === "punkte") return punkte >= z.punkte;
-    return glasurWeg >= z.anzahl;
+    const haupt = z.art === "sammeln" ? Object.entries(z.typen).every(([typ, n]) => (gesammelt[typ] || 0) >= n)
+                : z.art === "punkte" ? punkte >= z.punkte : true;
+    return haupt && glasurWeg >= z.glasur && dosenWeg >= z.dosen;
   }
 
   // Sterne: 1 fürs Schaffen, mehr für übrige Züge
