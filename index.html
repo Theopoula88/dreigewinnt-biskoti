@@ -215,6 +215,16 @@
     animation: rein .3s ease-out;
   }
   @keyframes rein { from { transform: scale(.85); opacity: 0; } }
+  /* Bildergalerie */
+  .kapitel-info .knoepfe { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .galerie-fenster { max-width: 720px; }
+  .galerie-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 6px 0 14px; }
+  .galerie-gitter button { border: none; background: var(--hell); border-radius: 14px; padding: 6px; cursor: pointer; font: inherit;
+                           font-size: .8rem; font-weight: 700; color: var(--lila); display: flex; flex-direction: column; gap: 4px; }
+  .galerie-gitter img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; }
+  .galerie-gross { margin: 0 0 12px; }
+  .galerie-gross img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; display: block; }
+  .galerie-gross figcaption { margin-top: 6px; font-weight: 700; color: var(--lila); }
   .fenster h2 { margin: 8px 0 8px; color: var(--lila); font-size: 1.4rem; }
   .fenster p { line-height: 1.55; margin: 0 0 12px; }
   .fenster .ziel-text { background: var(--hell); border-radius: 12px; padding: 8px; font-weight: 600; }
@@ -222,6 +232,7 @@
   .gesichter { display: flex; justify-content: center; gap: 6px; }
   .gesichter img { width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
   .gesichter img.gross { width: 76px; height: 76px; }
+  .szene.hoch { aspect-ratio: 4 / 3; }
   .szene { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 22%; border-radius: 14px; margin-bottom: 10px; display: block; }
   .sterne-gross { font-size: 2.6rem; letter-spacing: 4px; margin: 4px 0 8px; }
   .sterne-gross span { display: inline-block; color: #e2ddf3; }
@@ -243,7 +254,8 @@
     <div class="kapitel-kopf" id="kapitel-kopf"></div>
     <div class="kapitel-info">
       <span id="kapitel-sterne"></span>
-      <button class="k zweit" id="geschichte-knopf">Geschichte lesen</button>
+      <span class="knoepfe"><button class="k zweit" id="galerie-knopf">Alle Bilder</button>
+      <button class="k zweit" id="geschichte-knopf">Geschichte lesen</button></span>
     </div>
     <div class="level-gitter" id="level-gitter"></div>
     <p class="gesamt" id="gesamt"></p>
@@ -266,11 +278,24 @@
       <button class="k zweit" id="neustart">Neu starten</button>
       <button class="k zweit" id="zur-karte">Zur Karte</button>
     </div>
-    <p class="regel">Tausche zwei Nachbar-Kekse (anklicken oder wischen). Drei gleiche in einer Reihe verschwinden.<br>
+    <p class="regel">Tausche zwei Nachbar-Kekse (anklicken oder wischen). Drei gleiche in einer Reihe oder vier im Viereck verschwinden.<br>
        <b>4 in einer Reihe</b> = Muffin · <b>Über Eck</b> (L- oder T-Form) = Cupcake · <b>5 in einer Reihe</b> = Torte<br>
        <b>So benutzt du sie:</b> Tausche sie mit irgendeinem Nachbarn!<br>
        Muffin räumt Reihe und Spalte ab · Cupcake räumt alles rundherum ab · Torte lässt alle Kekse der getauschten Sorte verschwinden.</p>
   </section>
+
+  <!-- Bildergalerie: alle Kapitelbilder ansehen -->
+  <div class="overlay" id="galerie" hidden>
+    <div class="fenster galerie-fenster">
+      <h2 id="galerie-titel">Alle Bilder</h2>
+      <div class="galerie-gitter" id="galerie-gitter"></div>
+      <figure class="galerie-gross" id="galerie-gross" hidden><img id="galerie-bild" alt=""><figcaption id="galerie-text"></figcaption></figure>
+      <div class="knopf-reihe">
+        <button class="k zweit" id="galerie-zurueck" hidden>Alle Bilder</button>
+        <button class="k rosa" id="galerie-zu">Schließen</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Fenster für Geschichte, Sieg und Niederlage -->
   <div class="overlay" id="overlay" hidden>
@@ -358,7 +383,7 @@
     knapp: ["Nur noch wenige Züge!", "Gut aufpassen jetzt!", "Gleich geschafft?"],
   };
 
-  // ---------- 2. Die Geschichte in 5 Kapiteln (je 40 Runden = 200 Runden) ----------
+  // ---------- 2. Die Geschichte in 8 Kapiteln (je 40 Runden = 320 Runden) ----------
   const RUNDEN_PRO_KAPITEL = 40;
   const KAPITEL = [
     {
@@ -379,15 +404,27 @@
     },
     {
       titel: "Das große Picknick", bilder: ["kiki", "mick", "joti", "biskoti"], szene: "see.jpg", sprecher: "biskoti", lieblingskeks: "blume",
-      text: "Biskoti ist fast wieder ganz der Alte! Für das große Picknick am See möchte er einen riesigen Teller mit allen Keksen backen – ganz besonders mit Blumenkeksen. Das wird die schwierigste Backrunde von allen. Hilfst du ein letztes Mal?",
+      text: "Biskoti ist fast wieder ganz der Alte! Für das große Picknick am See möchte er einen riesigen Teller mit allen Keksen backen – ganz besonders mit Blumenkeksen. Das wird eine knifflige Backrunde. Hilfst du ihm dabei?",
+    },
+    {
+      titel: "Paddeltag auf dem See", bilder: ["joti", "kiki", "mick", "biskoti"], szene: "paddeln.webp", hoch: true, sprecher: "kiki", lieblingskeks: "herz",
+      text: "Biskoti blinzelt, lächelt und sagt: „Hallo Kiki, hallo Mick, hallo Joti!“ Sein Speicher ist wieder in Ordnung, und seitdem backt er jeden Tag. Heute geht es mit den Paddelbrettern auf den See. Biskoti paddelt tapfer auf seinem eigenen kleinen Brett mit, die Keksdose fest unterm Arm. Doch eine Welle schwappt, und die Herzkekse schaukeln durcheinander! Kiki, Mick und Joti paddeln schnell hinterher.",
+    },
+    {
+      titel: "Im Hühnerhof", bilder: ["mick", "kiki", "joti", "biskoti"], szene: "huehnerhof.webp", sprecher: "mick", lieblingskeks: "blume",
+      text: "Für neue Kekse braucht Biskoti frische Eier. Also besuchen alle den Hühnerhof. Mick sammelt die Eier in seinen Korb, Kiki hält ein braunes Huhn im Arm, und Joti zählt die Küken. Biskoti hat sich ein Küken auf die Hand gesetzt – und vor lauter Freude purzeln ihm die Blumenkekse aus der Tasche, mitten zwischen die Hühner!",
+    },
+    {
+      titel: "Weihnachten mit Tea", bilder: ["kiki", "joti", "mick", "biskoti"], szene: "weihnachten.webp", hoch: true, sprecher: "biskoti", lieblingskeks: "stern",
+      text: "Es ist Weihnachten. Der Baum leuchtet, draußen fällt Schnee, und Tea hat alle zum Plätzchenbacken eingeladen. Joti, Kiki und Mick kuscheln sich in ihren Weihnachtspullis zusammen. Unter dem Baum warten schon Geschenke in Türkis, Mint und Flieder. Biskoti möchte für jeden einen Sternkeks backen. Das wird die schwierigste Backrunde von allen. Hilfst du ein letztes Mal?",
     },
   ];
   const ENDE = {
-    titel: "Alle 200 Runden geschafft!",
-    bilder: ["kiki", "mick", "biskoti", "joti"], szene: "see.jpg",
-    text: "Biskoti blinzelt, lächelt und sagt: „Hallo Kiki, hallo Mick, hallo Joti!“ Sein Speicher ist wieder in Ordnung. Dann zaubert er einen ganzen Teller Kekse hervor – mit Smarties, Sternen, Herzen, Monden und Blumen, alle voller bunter Streusel. Beim Picknick am See springt Mick ins Wasser, Kiki checkt auf ihrer Uhr, wie weit er geschwommen ist – und Biskoti spielt Musik aus seinen Kopfhörern. Danke fürs Helfen!",
+    titel: "Alle 320 Runden geschafft!",
+    bilder: ["biskoti"], szene: "biskoti-herz.webp", hoch: true,
+    text: "Biskoti formt mit seinen Händen ein Herz, seine Augen glitzern, und er piept: „Ich mag Kiki und Mick!“ Dann flüstert er noch: „Und Joti und Tea natürlich auch.“ Danke fürs Helfen!",
   };
-  const GESAMT_RUNDEN = KAPITEL.length * RUNDEN_PRO_KAPITEL;   // 200
+  const GESAMT_RUNDEN = KAPITEL.length * RUNDEN_PRO_KAPITEL;   // 320
 
   // ---------- 3. Runden automatisch erzeugen ----------
   // Ein Zufallsgenerator mit "Startwert": gleiche Runde = immer gleiches Ziel
@@ -396,10 +433,11 @@
       t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
 
-  function rundenDaten(nr) {                       // nr = 1 ... 200
+  function rundenDaten(nr) {                       // nr = 1 ... 320
     const kap = Math.floor((nr - 1) / RUNDEN_PRO_KAPITEL);
     const i = (nr - 1) % RUNDEN_PRO_KAPITEL;       // 0 ... 39 innerhalb des Kapitels
-    const d = (nr - 1) / (GESAMT_RUNDEN - 1);      // Schwierigkeit 0 ... 1
+    // Schwierigkeit: Runden 1–200 genau wie früher (0 ... 1), die neuen Kapitel 6–8 etwas kniffliger (bis 1,25)
+    const d = nr <= 200 ? (nr - 1) / 199 : 1 + (nr - 201) / Math.max(1, GESAMT_RUNDEN - 201) * 0.25;
     const zufall = zufallMitStart(nr * 7919);
     // Kapitel 1 hat nur 5 Kekssorten (leichter), danach alle 6
     const sorten = kap === 0 ? SYMBOLE.slice(0, 5).map(s => s.id) : SYMBOLE.map(s => s.id);
@@ -598,7 +636,8 @@
         let typ;
         do { typ = zufallsTyp(); } while (
           (s >= 2 && raster[z][s-1].typ === typ && raster[z][s-2].typ === typ) ||
-          (z >= 2 && raster[z-1][s].typ === typ && raster[z-2][s].typ === typ)
+          (z >= 2 && raster[z-1][s].typ === typ && raster[z-2][s].typ === typ) ||
+          (z >= 1 && s >= 1 && raster[z-1][s].typ === typ && raster[z][s-1].typ === typ && raster[z-1][s-1].typ === typ)
         );
         raster[z][s] = neuerStein(typ, z, s, z - N);
       }
@@ -639,8 +678,17 @@
       }
     }
     const alle = new Set([...waag, ...senk]);
+    // Viereck: 4 gleiche Kekse im Quadrat (2 x 2) verschwinden auch (Tea, 20.12.2026)
+    const vierecke = [];
+    for (let z = 0; z < N - 1; z++) for (let s = 0; s < N - 1; s++) {
+      const t = typen[z][s];
+      if (typen[z][s + 1] === t && typen[z + 1][s] === t && typen[z + 1][s + 1] === t) {
+        const zellen = [z + "," + s, z + "," + (s + 1), (z + 1) + "," + s, (z + 1) + "," + (s + 1)];
+        zellen.forEach(k => alle.add(k)); vierecke.push(zellen);
+      }
+    }
     const kreuz = [...waag].filter(k => senk.has(k));   // Zellen "über Eck"
-    return { alle, linien, laengste, ueberEck: kreuz.length > 0, kreuz };
+    return { alle, linien, laengste, ueberEck: kreuz.length > 0, kreuz, vierecke };
   }
 
   // Die Torte gehört zu keiner Sorte: sie bekommt einen eigenen Namen, damit sie nie in einer Reihe zählt
@@ -958,8 +1006,33 @@
   }
 
   // Fenster öffnen: Geschichte, Sieg, Niederlage
-  function zeigeFenster({ titel, text, bilder = [], ziel = "", szene = "", sterne = null, knopf, aktion, knopf2, aktion2 }) {
+  // Bildergalerie: alle Kapitelbilder und das Bild vom großen Ende anschauen (Tea, 20.12.2026)
+  function zeigeGalerie() {
+    const g = document.getElementById("galerie"), gitter = document.getElementById("galerie-gitter");
+    const gross = document.getElementById("galerie-gross"), zurueck = document.getElementById("galerie-zurueck");
+    const liste = KAPITEL.map((k, i) => ({ bild: k.szene, text: `Kapitel ${i + 1}: ${k.titel}` }))
+      .concat([{ bild: ENDE.szene, text: "Das große Ende" }]);
+    const uebersicht = () => { gitter.hidden = false; gross.hidden = true; zurueck.hidden = true; };
+    gitter.innerHTML = "";
+    for (const e of liste) {
+      const b = document.createElement("button");
+      b.innerHTML = `<img src="${e.bild}" alt="" loading="lazy"><span>${e.text}</span>`;
+      b.onclick = () => {
+        document.getElementById("galerie-bild").src = e.bild;
+        document.getElementById("galerie-text").textContent = e.text;
+        gitter.hidden = true; gross.hidden = false; zurueck.hidden = false;
+      };
+      gitter.appendChild(b);
+    }
+    zurueck.onclick = uebersicht;
+    document.getElementById("galerie-zu").onclick = () => { g.hidden = true; };
+    uebersicht();
+    g.hidden = false;
+  }
+
+  function zeigeFenster({ titel, text, bilder = [], ziel = "", szene = "", hoch = false, sterne = null, knopf, aktion, knopf2, aktion2 }) {
     const szeneEl = document.getElementById("fenster-szene");
+    szeneEl.classList.toggle("hoch", !!hoch);   // quadratische Bilder etwas höher zeigen, damit keine Köpfe abgeschnitten werden
     szeneEl.hidden = !szene;
     szeneEl.onerror = () => { szeneEl.hidden = true; };   // fehlendes Bild einfach ausblenden
     if (szene) szeneEl.src = szene;
@@ -1019,11 +1092,12 @@
     const alle = Object.values(fortschritt.sterne).reduce((a, b) => a + b, 0);
     document.getElementById("gesamt").textContent = `Geschafft: ${Math.min(fortschritt.frei - 1, GESAMT_RUNDEN)} von ${GESAMT_RUNDEN} Runden · ★ ${alle} Sterne insgesamt`;
     document.getElementById("geschichte-knopf").onclick = () => zeigeGeschichte(kap, () => {});
+    document.getElementById("galerie-knopf").onclick = zeigeGalerie;
   }
 
   function zeigeGeschichte(kap, danach) {
     const k = KAPITEL[kap];
-    zeigeFenster({ titel: `Kapitel ${kap + 1}: ${k.titel}`, text: k.text, bilder: k.bilder, szene: k.szene,
+    zeigeFenster({ titel: `Kapitel ${kap + 1}: ${k.titel}`, text: k.text, bilder: k.bilder, szene: k.szene, hoch: k.hoch,
                    knopf: "Weiter", aktion: danach });
   }
 
@@ -1033,7 +1107,7 @@
     const los = () => erklaereNeues(r, () => starteRunde(nr));
     if ((nr - 1) % RUNDEN_PRO_KAPITEL === 0) {
       const k = KAPITEL[r.kap];
-      zeigeFenster({ titel: `Kapitel ${r.kap + 1}: ${k.titel}`, text: k.text, bilder: k.bilder, szene: k.szene,
+      zeigeFenster({ titel: `Kapitel ${r.kap + 1}: ${k.titel}`, text: k.text, bilder: k.bilder, szene: k.szene, hoch: k.hoch,
                      ziel: zielText(r), knopf: "Los geht's!", aktion: los });
     } else los();
   }
@@ -1097,7 +1171,7 @@
       setTimeout(() => {
         if (nr === GESAMT_RUNDEN) {
           streuselRegen(400);
-          zeigeFenster({ titel: ENDE.titel, text: ENDE.text, bilder: ENDE.bilder, szene: ENDE.szene, sterne,
+          zeigeFenster({ titel: ENDE.titel, text: ENDE.text, bilder: ENDE.bilder, szene: ENDE.szene, hoch: ENDE.hoch, sterne,
                          knopf: "Zur Karte", aktion: () => zeigeKarteScreen(KAPITEL.length - 1) });
           return;
         }

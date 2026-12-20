@@ -16,7 +16,7 @@ Das Spiel ist eine **Web-App (PWA)**: Man kann es wie eine App installieren, es 
 
 In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit dabei ist Biskoti, ihr kleiner Roboter mit Kopfhörern und Lorbeerkranz. Für die Lernpause wollte er Kekse backen – aber nach seinem Update spielt sein Backprogramm verrückt!
 
-**5 Kapitel mit je 40 Runden = 200 Runden**
+**8 Kapitel mit je 40 Runden = 320 Runden**
 
 | Kapitel | Ort | Lieblingskeks |
 |---|---|---|
@@ -25,8 +25,11 @@ In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit
 | 3. Die Keks-Radtour | Radweg am See | Herzkeks |
 | 4. Spielenachmittag bei Mick | Micks Zimmer | Mondkeks |
 | 5. Das große Picknick | am See | Blumenkeks |
+| 6. Paddeltag auf dem See | auf dem See | Herzkeks |
+| 7. Im Hühnerhof | Hühnerhof | Blumenkeks |
+| 8. Weihnachten mit Tea | unterm Tannenbaum | Sternkeks |
 
-Jede Runde hat **30 Züge**. Die Ziele wechseln: Kekse einer Sorte sammeln, zwei Sorten sammeln, Punkte holen oder (ab Kapitel 2) rosa Zuckerguss entfernen. Die Runden werden langsam schwieriger.
+Jede Runde hat **30 Züge**. Die Ziele wechseln: Kekse einer Sorte sammeln, zwei Sorten sammeln, Punkte holen oder (ab Kapitel 2) rosa Zuckerguss entfernen. Die Runden werden langsam schwieriger, die Kapitel 6 bis 8 sind noch etwas kniffliger.
 
 ## Hindernisse
 
@@ -43,6 +46,7 @@ Liegen Hindernisse auf dem Feld, müssen sie **zusätzlich zum Ziel** alle entfe
 
 - Tausche zwei benachbarte Kekse – durch Anklicken oder Wischen.
 - **3 gleiche** in einer Reihe verschwinden (10 Punkte pro Keks).
+- **Viereck:** 4 gleiche Kekse im Quadrat (2 × 2) verschwinden auch.
 - **Kombo:** Entstehen danach von selbst neue Reihen, zählen die Punkte doppelt, dreifach …
 - Der **Tipp**-Knopf zeigt einen möglichen Zug. Geht kein Zug mehr, wird neu gemischt.
 - Für jede geschaffte Runde gibt es 1 bis 3 Sterne – je mehr Züge übrig, desto mehr Sterne.
@@ -78,7 +82,8 @@ Liegen Hindernisse auf dem Feld, müssen sie **zusätzlich zum Ziel** alle entfe
 |---|---|
 | `index.html` | Das komplette Spiel |
 | `kiki.webp`, `mick.webp`, `joti.webp`, `biskoti.webp` | Köpfe der Figuren |
-| `bibliothek.webp`, `kueche.webp`, `fahrrad.webp`, `zocken.jpg`, `see.jpg` | Szenenbilder der Kapitel |
+| `bibliothek.webp`, `kueche.webp`, `fahrrad.webp`, `zocken.jpg`, `see.jpg`, `paddeln.webp`, `huehnerhof.webp`, `weihnachten.webp` | Szenenbilder der Kapitel |
+| `biskoti-herz.webp` | Bild für das große Ende |
 
 ---
 

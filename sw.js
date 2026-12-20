@@ -1,12 +1,13 @@
 // Service Worker: speichert das Spiel im Gerät, damit es auch ohne Internet läuft.
 // Bei jeder neuen Version die Nummer erhöhen, dann holen sich alle das Update.
-const VERSION = "keks-chaos-v5";
+const VERSION = "keks-chaos-v6";
 
 const DATEIEN = [
   "./", "index.html", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png",
   "kiki.webp", "mick.webp", "joti.webp", "biskoti.webp",
   "bibliothek.webp", "kueche.webp", "fahrrad.webp", "zocken.jpg", "see.jpg",
+  "paddeln.webp", "huehnerhof.webp", "weihnachten.webp", "biskoti-herz.webp",
 ];
 
 // 1. Beim Installieren: alle Dateien in den Speicher legen
