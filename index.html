@@ -147,17 +147,20 @@
   .glasur.weg { transform: scale(1.4); opacity: 0; }
   .stein.dose { cursor: not-allowed; }
   .stein {
-    position: absolute; width: 12.5%; height: 12.5%; padding: 3px; cursor: pointer; z-index: 1;
-    transition: top .25s ease-in, left .2s ease, transform .2s ease, opacity .2s ease;
+    position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; padding: 3px; cursor: pointer; z-index: 1;
+    /* Flüssig: Bewegung nur über transform (die Grafikkarte schiebt, nichts wird neu berechnet) */
+    --z: 0; --s: 0; --sc: 1; --rot: 0deg;
+    transform: translate(calc(var(--s) * 100%), calc(var(--z) * 100%)) scale(var(--sc)) rotate(var(--rot));
+    transition: transform .2s ease-out, opacity .2s ease; will-change: transform;
   }
   .symbol.keks { width: 100%; height: 100%; display: grid; place-items: center;
                  filter: drop-shadow(0 2px 2px rgba(80, 30, 40, .3)); }
   .symbol.keks svg { width: 96%; height: 96%; }
-  .stein.gewaehlt { transform: scale(1.15); z-index: 3; }
+  .stein.gewaehlt { --sc: 1.15; z-index: 3; }
   .stein.gewaehlt::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 212, 59, .5); z-index: -1; }
-  .stein.weg { transform: scale(1.3) rotate(20deg); opacity: 0; }
+  .stein.weg { --sc: 1.3; --rot: 20deg; opacity: 0; }
   .stein.tipp { animation: wackeln .5s ease-in-out 3; }
-  @keyframes wackeln { 50% { transform: scale(1.12) rotate(8deg); } }
+  @keyframes wackeln { 50% { transform: translate(calc(var(--s) * 100%), calc(var(--z) * 100%)) scale(1.12) rotate(8deg); } }
   /* Spezial-Steine: Muffin (4er), Cupcake (über Eck), Torte (5er) */
   .stein.spezial::before {
     content: ""; position: absolute; inset: 2px; border-radius: 50%; z-index: -1;
@@ -518,14 +521,20 @@
     el.style.left = (s * 12.5) + "%";
   }
 
+  // Steine (Kekse und Dosen) werden über transform verschoben – das läuft viel flüssiger als top/left
+  function setzeStein(el, z, s) {
+    el.style.setProperty("--z", z);
+    el.style.setProperty("--s", s);
+  }
+
   function neuerStein(typ, z, s, startZeile = z) {
     const el = document.createElement("div");
     el.className = "stein";
     el.innerHTML = typ === "dose" ? "" : symbolHTML(typ);   // Dosen bekommen ihr Bild in neueDose()
     const stein = { typ, el, spezial: null };
-    setzePosition(el, startZeile, s);   // erst oben (außerhalb) ...
+    setzeStein(el, startZeile, s);   // erst oben (außerhalb) ...
     feldEl.appendChild(el);
-    if (startZeile !== z) requestAnimationFrame(() => requestAnimationFrame(() => setzePosition(el, z, s))); // ... dann fallen lassen
+    if (startZeile !== z) requestAnimationFrame(() => requestAnimationFrame(() => setzeStein(el, z, s))); // ... dann fallen lassen
     return stein;
   }
 
@@ -674,8 +683,8 @@
     }
     beschaeftigt = true;
     [raster[z1][s1], raster[z2][s2]] = [raster[z2][s2], raster[z1][s1]];
-    setzePosition(raster[z1][s1].el, z1, s1); setzePosition(raster[z2][s2].el, z2, s2);
-    await warte(230);
+    setzeStein(raster[z1][s1].el, z1, s1); setzeStein(raster[z2][s2].el, z2, s2);
+    await warte(200);
 
     // Torte getauscht: alle Kekse der anderen Sorte verschwinden
     const A = raster[z1][s1], B = raster[z2][s2];
@@ -712,8 +721,8 @@
     if (findeReihen(typenRaster()).alle.size === 0) {
       // Kein Treffer: zurücktauschen
       [raster[z1][s1], raster[z2][s2]] = [raster[z2][s2], raster[z1][s1]];
-      setzePosition(raster[z1][s1].el, z1, s1); setzePosition(raster[z2][s2].el, z2, s2);
-      await warte(230);
+      setzeStein(raster[z1][s1].el, z1, s1); setzeStein(raster[z2][s2].el, z2, s2);
+      await warte(200);
       beschaeftigt = false;
       return;
     }
@@ -883,7 +892,7 @@
             const st = raster[z][s];
             raster[z][s] = null;
             raster[zielZ][s] = st;
-            setzePosition(st.el, zielZ, s);
+            setzeStein(st.el, zielZ, s);
             zielZ--;
           }
         }
@@ -1191,7 +1200,21 @@
   feldEl.addEventListener("pointerdown", (e) => {
     if (beschaeftigt || zuege <= 0 || zielErreicht()) return;
     startPunkt = { x: e.clientX, y: e.clientY, zelle: zelleAus(e) };
+    try { feldEl.setPointerCapture(e.pointerId); } catch (_) {}
   });
+  // Wischen: Der Tausch startet schon während der Bewegung, nicht erst beim Loslassen
+  feldEl.addEventListener("pointermove", (e) => {
+    if (!startPunkt || beschaeftigt || !startPunkt.zelle) return;
+    const dx = e.clientX - startPunkt.x, dy = e.clientY - startPunkt.y;
+    const schwelle = Math.max(12, feldEl.getBoundingClientRect().width / N * 0.3);
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < schwelle) return;
+    const zelle = startPunkt.zelle;
+    startPunkt = null;
+    const ziel = Math.abs(dx) > Math.abs(dy) ? [zelle[0], zelle[1] + Math.sign(dx)] : [zelle[0] + Math.sign(dy), zelle[1]];
+    markiere(null);
+    if (ziel[0] >= 0 && ziel[0] < N && ziel[1] >= 0 && ziel[1] < N) tausche(zelle, ziel);
+  });
+  feldEl.addEventListener("pointercancel", () => { startPunkt = null; });
   feldEl.addEventListener("pointerup", (e) => {
     if (!startPunkt || beschaeftigt) return;
     const { x, y, zelle } = startPunkt;
