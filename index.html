@@ -145,7 +145,6 @@
     box-shadow: inset 0 -4px 0 rgba(150, 20, 80, .45);
   }
   .glasur.weg { transform: scale(1.4); opacity: 0; }
-  .stein.dose { cursor: not-allowed; }
   .stein {
     position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; padding: 3px; cursor: pointer; z-index: 1;
     /* Flüssig: Bewegung nur über transform (die Grafikkarte schiebt, nichts wird neu berechnet) */
@@ -230,6 +229,8 @@
   .fenster .ziel-text { background: var(--hell); border-radius: 12px; padding: 8px; font-weight: 600; }
   .fenster .knopf-reihe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .gesichter { display: flex; justify-content: center; gap: 6px; }
+  .fenster-steine { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+  .fenster-steine .keks { width: 44px; height: 44px; }
   .gesichter img { width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
   .gesichter img.gross { width: 76px; height: 76px; }
   .szene.hoch { aspect-ratio: 4 / 3; }
@@ -305,6 +306,7 @@
       <h2 id="fenster-titel"></h2>
       <div class="sterne-gross" id="fenster-sterne" hidden></div>
       <p id="fenster-text"></p>
+      <div class="fenster-steine" id="fenster-steine" hidden></div>
       <p class="ziel-text" id="fenster-ziel"></p>
       <div class="knopf-reihe">
         <button class="k zweit" id="fenster-knopf2" hidden></button>
@@ -366,6 +368,267 @@
       GLANZ(17, 5.5) + '</svg>' },
   ];
 
+  // ---------- Themen: Alle 10 Runden zaubert Biskotis Backprogramm andere Steine aufs Feld (Tea, 20.12.2026) ----------
+  // Jedes Thema hat 6 Steine auf denselben Plätzen wie die Kekse (smarties, stern, mond, herz, schoko, blume),
+  // damit Ziele, Spezial-Steine und Farben gleich funktionieren.
+  const SVG = (inhalt) => '<svg viewBox="0 0 40 40">' + inhalt + '</svg>';
+  const KERNE = (n, r, cx, cy, f) => Array.from({ length: n }, (_, i) => {
+    const w = i / n * Math.PI * 2; const x = (cx + Math.cos(w) * r).toFixed(1), y = (cy + Math.sin(w) * r).toFixed(1);
+    return `<ellipse cx="${x}" cy="${y}" rx="1.1" ry="1.8" fill="${f}" transform="rotate(${(w * 180 / Math.PI + 90).toFixed(0)} ${x} ${y})"/>`;
+  }).join("");
+  const AUGEN = (x1, x2, y) => `<circle cx="${x1}" cy="${y}" r="1.7" fill="#2b2140"/><circle cx="${x2}" cy="${y}" r="1.7" fill="#2b2140"/>` +
+    `<circle cx="${x1 + .6}" cy="${y - .6}" r=".6" fill="#fff"/><circle cx="${x2 + .6}" cy="${y - .6}" r=".6" fill="#fff"/>`;
+  const stein = (name, mehrzahl, svg) => ({ name, mehrzahl, svg });
+
+  const THEMEN = [
+    { name: "Kekse", ansage: "Biskoti hat sein Backprogramm wieder im Griff: Es gibt wieder Kekse mit bunten Streuseln!",
+      steine: Object.fromEntries(SYMBOLE.map(s => [s.id, s])) },
+
+    { name: "Obst", ansage: "Huch! Biskotis Backprogramm spielt schon wieder verrückt: Statt Keksen purzelt jetzt frisches Obst über das Spielfeld!",
+      steine: {
+        smarties: stein("Orange", "Orangen", SVG(
+          '<circle cx="20" cy="22" r="15.5" fill="#ff9a1f" stroke="#d9730a" stroke-width="1.5"/><circle cx="20" cy="22" r="11" fill="#ffb347" opacity=".55"/>' +
+          PERLEN([[12, 20, "#ffd08a"], [16, 28, "#ffd08a"], [25, 27, "#ffd08a"], [28, 18, "#ffd08a"], [22, 16, "#ffd08a"], [20, 31, "#ffd08a"]]) +
+          '<path d="M20 7.5V4" stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"/>' +
+          '<path d="M21 6.5c3-4.5 9-4.5 11-1-3 3-8 4-11 1z" fill="#38b24a" stroke="#23863a" stroke-width="1"/>' + GLANZ(13, 14))),
+        stern: stein("Banane", "Bananen", SVG(
+          '<path d="M6 12c2 14 14 22 28 18 1-.3 1.5-1.5.6-2.2C23 30 13 23 10 11c-.3-1.3-4.2-1.5-4 1z" fill="#ffd93b" stroke="#c99a00" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="M9.5 14c3 8.5 10 14 19.5 15" stroke="#fff3a6" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+          '<path d="M5.6 12l.8-4.5 3.4.8-.6 3.9z" fill="#6b4a2b"/><circle cx="34.6" cy="28.6" r="1.3" fill="#6b4a2b"/>')),
+        mond: stein("Blaubeere", "Blaubeeren", SVG(
+          '<path d="M20 9c1-3 3-5 6-5" stroke="#23863a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+          '<path d="M21 8c4-2 8-1 9 2-4 1-7 1-9-2z" fill="#38b24a"/>' +
+          '<g fill="#6f9cf2" stroke="#3f6fd0" stroke-width="1.4"><circle cx="20" cy="15.5" r="7.5"/><circle cx="12.5" cy="27" r="8"/><circle cx="27.5" cy="27" r="8"/></g>' +
+          '<g fill="#2f4fa0"><circle cx="20" cy="15" r="1.8"/><circle cx="12.5" cy="26.5" r="1.8"/><circle cx="27.5" cy="26.5" r="1.8"/></g>' +
+          GLANZ(16, 12) + GLANZ(8.5, 23) + GLANZ(23.5, 23))),
+        herz: stein("Erdbeere", "Erdbeeren", SVG(
+          '<path d="M20 37C10 31 5.5 21 7 15c1.5-5 8-6.5 13-3.5 5-3 11.5-1.5 13 3.5 1.5 6-3 16-13 22z" fill="#ff4d6d" stroke="#d62850" stroke-width="1.5"/>' +
+          '<g fill="#ffe066">' + [[13, 18], [20, 17], [27, 18], [15, 24], [22, 23.5], [28, 24], [18, 29.5], [24, 29]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx=".9" ry="1.4"/>`).join("") + '</g>' +
+          '<path d="M11 11.5c3 1.5 6 .5 9-4.5 3 5 6 6 9 4.5-2 3.5-5.5 4.5-9 3.5-3.5 1-7 0-9-3.5z" fill="#38b24a" stroke="#23863a" stroke-width="1"/>' + GLANZ(12, 16))),
+        schoko: stein("Kiwi", "Kiwis", SVG(
+          '<circle cx="20" cy="20" r="17" fill="#8a5a2b"/><circle cx="20" cy="20" r="14.5" fill="#7cc242"/>' +
+          '<circle cx="20" cy="20" r="10" fill="#9bd45c"/><circle cx="20" cy="20" r="5" fill="#eef8c8"/>' +
+          KERNE(12, 7.5, 20, 20, "#2b2140") + GLANZ(12, 10))),
+        blume: stein("Traube", "Trauben", SVG(
+          '<path d="M20 7V3" stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"/><path d="M21 6c3-3 8-3 10 0-3 2-7 2-10 0z" fill="#38b24a"/>' +
+          '<g fill="#a467d8" stroke="#6d34a3" stroke-width="1.2">' +
+          [[11, 12], [17, 12], [23, 12], [29, 12], [14, 19], [20, 19], [26, 19], [17, 26], [23, 26], [20, 33]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.4"/>`).join("") + '</g>' +
+          PERLEN([[10, 10.5, "#e5c8ff"], [19, 17.5, "#e5c8ff"], [16, 24.5, "#e5c8ff"], [22, 10.5, "#e5c8ff"]]))),
+      } },
+
+    { name: "Radtour-Proviant", ansage: "Biskoti packt für die Radtour: Jetzt hüpfen Karotten, Äpfel, Brezeln und Trinkflaschen aus seinem Rucksack!",
+      steine: {
+        smarties: stein("Karotte", "Karotten", SVG(
+          '<path d="M27 9 8 33c-1 1.5.6 3 2 2l25-18c3-3-3-11-8-8z" fill="#ff8a1f" stroke="#d9650a" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="M18 19l3 2M14 25l3 2M23 14l2.5 1.5" stroke="#d9650a" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<path d="M30 9c-1-4 0-7 2-8 1 3 0 6-1 8zM32 11c2-3 5-4 7-3-1 3-4 4-6 4zM31 10c1-4 4-6 6-6 0 3-2 5-5 7z" fill="#38b24a" stroke="#23863a" stroke-width=".9"/>')),
+        stern: stein("Käsestück", "Käsestücke", SVG(
+          '<path d="M3.5 27 33 12l3.5 3v16H3.5z" fill="#ffd43b" stroke="#d9a400" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="M3.5 27 33 12l3.5 3L7 29z" fill="#ffe680"/>' +
+          '<g fill="#f2b705"><circle cx="13" cy="31" r="2.3"/><circle cx="24" cy="25" r="3"/><circle cx="31" cy="31" r="1.8"/><circle cx="20" cy="31.5" r="1.4"/></g>')),
+        mond: stein("Trinkflasche", "Trinkflaschen", SVG(
+          '<rect x="15" y="3" width="10" height="6" rx="2" fill="#3a8fd6"/><rect x="17.5" y="1" width="5" height="3" rx="1" fill="#2b6cb0"/>' +
+          '<rect x="11.5" y="8" width="17" height="30" rx="6" fill="#7cc7ff" stroke="#3a8fd6" stroke-width="1.5"/>' +
+          '<rect x="11.5" y="19" width="17" height="8" fill="#fff" opacity=".85"/>' +
+          '<path d="M17 23c1.5-2 4.5-2 6 0" stroke="#ff7eb9" stroke-width="1.6" fill="none" stroke-linecap="round"/>' + GLANZ(15, 12))),
+        herz: stein("Apfel", "Äpfel", SVG(
+          '<path d="M20 12c-4-3-14-3-15 7-1 9 6 17.5 10 17.5 2 0 3-1 5-1s3 1 5 1c4 0 11-8.5 10-17.5-1-10-11-10-15-7z" fill="#ff4d6d" stroke="#d62850" stroke-width="1.5"/>' +
+          '<path d="M20 12.5c0-4 1-7 3-9" stroke="#6b4a2b" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+          '<path d="M22 8c3-4 8-4 10-2-3 3-7 4-10 2z" fill="#38b24a" stroke="#23863a" stroke-width="1"/>' + GLANZ(11, 17))),
+        schoko: stein("Brezel", "Brezeln", SVG(
+          '<g fill="none" stroke-linecap="round"><path d="M20 31C10 37 3 27 8.5 18.5S22 15 20 24M20 31c10 6 17-4 11.5-12.5S18 15 20 24M11 31.5c4-6 14-6 18 0" stroke="#8a4f1d" stroke-width="7"/>' +
+          '<path d="M20 31C10 37 3 27 8.5 18.5S22 15 20 24M20 31c10 6 17-4 11.5-12.5S18 15 20 24M11 31.5c4-6 14-6 18 0" stroke="#c47a35" stroke-width="4.5"/></g>' +
+          PERLEN([[9, 21, "#fff"], [14, 15, "#fff"], [26, 15, "#fff"], [32, 22, "#fff"], [20, 29, "#fff"], [13, 31, "#fff"], [27, 31, "#fff"]]))),
+        blume: stein("Pflaume", "Pflaumen", SVG(
+          '<path d="M20 8c0-3 1-5 3-6" stroke="#6b4a2b" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+          '<path d="M22 6c3-4 9-4 11-1-3 3-8 4-11 1z" fill="#38b24a" stroke="#23863a" stroke-width="1"/>' +
+          '<ellipse cx="20" cy="22" rx="13" ry="14.5" fill="#9b59d0" stroke="#6d34a3" stroke-width="1.5"/>' +
+          '<path d="M20 8.5c-4 6-4 21 0 28" stroke="#6d34a3" stroke-width="1.4" fill="none" opacity=".8"/>' +
+          '<ellipse cx="14" cy="17" rx="3" ry="5" fill="#c9a2ff" opacity=".55"/>' + GLANZ(13, 13))),
+      } },
+
+    { name: "Spielsachen", ansage: "Biskoti hat aus Versehen auf Micks Controller gedrückt: Jetzt springen Würfel, Teddys und Controller über das Spielfeld!",
+      steine: {
+        smarties: stein("Würfel", "Würfel", SVG(
+          '<rect x="5.5" y="5.5" width="29" height="29" rx="7" fill="#ff9a3c" stroke="#d9650a" stroke-width="1.6"/>' +
+          '<rect x="8" y="7.5" width="24" height="5" rx="2.5" fill="#ffc08a" opacity=".6"/>' +
+          '<g fill="#fff"><circle cx="13" cy="13" r="2.6"/><circle cx="27" cy="13" r="2.6"/><circle cx="20" cy="20" r="2.6"/><circle cx="13" cy="27" r="2.6"/><circle cx="27" cy="27" r="2.6"/></g>')),
+        stern: stein("Glücksstern", "Glückssterne", SVG(
+          '<path d="M20 2.5l5 10.6 11.5 1.4-8.5 8 2.2 11.5L20 28.4 9.8 34l2.2-11.5-8.5-8 11.5-1.4z" fill="#ffd43b" stroke="#e0a000" stroke-width="1.6" stroke-linejoin="round"/>' +
+          AUGEN(16.5, 23.5, 17) + '<path d="M17 21.5c1.8 1.8 4.2 1.8 6 0" stroke="#2b2140" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="14" cy="21" r="1.6" fill="#ff9fcf"/><circle cx="26" cy="21" r="1.6" fill="#ff9fcf"/>')),
+        mond: stein("Controller", "Controller", SVG(
+          '<path d="M10 13h20c5 0 8 6 8 12 0 6-3 9-6 9-3 0-4.5-4.5-7.5-4.5h-9C12.5 29.5 11 34 8 34c-3 0-6-3-6-9 0-6 3-12 8-12z" fill="#7cc7ff" stroke="#3a8fd6" stroke-width="1.6"/>' +
+          '<path d="M9.5 22h7M13 18.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<circle cx="27" cy="19.5" r="2" fill="#ff5fa2"/><circle cx="31" cy="23" r="2" fill="#ffd43b"/><circle cx="23.5" cy="23" r="2" fill="#2fb344"/><circle cx="27" cy="26.5" r="2" fill="#a855f7"/>')),
+        herz: stein("Herzchen", "Herzchen", SVG(
+          '<path d="M20 35.5S3.5 25.5 3 14.5C2.7 8.3 7.2 4 12.2 4c3.5 0 6 2 7.8 4.7C21.8 6 24.3 4 27.8 4c5 0 9.5 4.3 9.2 10.5C36.5 25.5 20 35.5 20 35.5z" fill="#ff5fa2" stroke="#d63384" stroke-width="1.6"/>' +
+          '<path d="M10 10.5c1.5-2 4-2.5 6-1" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>' +
+          '<path d="M29 18l1 2.3 2.4.4-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.4z" fill="#fff"/>')),
+        schoko: stein("Teddy", "Teddys", SVG(
+          '<g fill="#9a5f2a" stroke="#6b3d16" stroke-width="1.3"><circle cx="10" cy="11" r="5.5"/><circle cx="30" cy="11" r="5.5"/><circle cx="20" cy="22" r="13.5"/></g>' +
+          '<circle cx="10" cy="11" r="2.8" fill="#d9a066"/><circle cx="30" cy="11" r="2.8" fill="#d9a066"/>' +
+          '<ellipse cx="20" cy="27" rx="6.5" ry="5" fill="#d9a066"/><ellipse cx="20" cy="25" rx="2.3" ry="1.7" fill="#2b2140"/>' +
+          '<path d="M20 26.5v2.5M17.5 29.5c1.5 1 3.5 1 5 0" stroke="#2b2140" stroke-width="1.2" fill="none" stroke-linecap="round"/>' + AUGEN(15, 25, 19))),
+        blume: stein("Kopfhörer", "Kopfhörer", SVG(
+          '<path d="M7 25V21a13 13 0 0 1 26 0v4" stroke="#7c45c4" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<rect x="3" y="21" width="10" height="15" rx="4.5" fill="#b57cf0" stroke="#7c45c4" stroke-width="1.5"/>' +
+          '<rect x="27" y="21" width="10" height="15" rx="4.5" fill="#b57cf0" stroke="#7c45c4" stroke-width="1.5"/>' +
+          '<circle cx="8" cy="28.5" r="2.6" fill="#7ff0ff"/><circle cx="32" cy="28.5" r="2.6" fill="#7ff0ff"/>')),
+      } },
+
+    { name: "Sommer-Picknick", ansage: "Die Sonne lacht: Biskotis Programm zaubert Eis, Melonen und Limonade für das Picknick!",
+      steine: {
+        smarties: stein("Eistüte", "Eistüten", SVG(
+          '<path d="M11.5 19h17l-8.5 19z" fill="#e8b46c" stroke="#b27028" stroke-width="1.3" stroke-linejoin="round"/>' +
+          '<path d="M14 24l9 0M15.5 29h7M13 20l6 13M27 20l-6 13" stroke="#b27028" stroke-width="1" opacity=".7"/>' +
+          '<path d="M10 19.5c-1-6 3.5-11 10-11s11 5 10 11c-1 2-3 1-4 0-1 2-3 2-4 .5-1 1.5-3.5 1.5-4.5 0-1 1.5-3 1.5-4 0-1 1-3 1.5-3.5-.5z" fill="#ffb380" stroke="#f08a4b" stroke-width="1.3"/>' +
+          '<circle cx="21" cy="7" r="3" fill="#e5383b"/><path d="M21 4c1-2 3-3 4-3" stroke="#23863a" stroke-width="1.2" fill="none"/>' +
+          STREUSEL([[14, 14, 30, "#fff"], [24, 13, -30, "#3b82f6"], [19, 16, 70, "#2fb344"]]))),
+        stern: stein("Sonne", "Sonnen", SVG(
+          '<g fill="#ffb703">' + Array.from({ length: 8 }, (_, i) => `<path d="M20 1.5l3 6h-6z" transform="rotate(${i * 45} 20 20)"/>`).join("") + '</g>' +
+          '<circle cx="20" cy="20" r="11" fill="#ffd43b" stroke="#f0a800" stroke-width="1.5"/>' +
+          AUGEN(16.5, 23.5, 18) + '<path d="M16.5 22.5c2 2 5 2 7 0" stroke="#2b2140" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="14" cy="22" r="1.5" fill="#ff9fcf"/><circle cx="26" cy="22" r="1.5" fill="#ff9fcf"/>')),
+        mond: stein("Limonade", "Limonaden", SVG(
+          '<path d="M27 3l-4 13" stroke="#ff5fa2" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M9 10h22l-3 27H12z" fill="#bfe6ff" stroke="#5aa9e6" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="M10 15h20l-2.5 22H12.5z" fill="#7cc7ff" opacity=".8"/>' +
+          '<circle cx="31" cy="11" r="5" fill="#ffe066" stroke="#e0b100"/><path d="M31 6v10M26 11h10M27.5 7.5l7 7M34.5 7.5l-7 7" stroke="#fff6c0" stroke-width=".9"/>' +
+          PERLEN([[16, 22, "#fff"], [22, 27, "#fff"], [18, 31, "#fff"], [24, 20, "#fff"]]))),
+        herz: stein("Melone", "Melonen", SVG(
+          '<path d="M3 13a17 17 0 0 0 34 0z" fill="#2fb344" stroke="#1f8a33" stroke-width="1.3"/>' +
+          '<path d="M5.5 13a14.5 14.5 0 0 0 29 0z" fill="#d8f5c8"/><path d="M7.5 13a12.5 12.5 0 0 0 25 0z" fill="#ff5c7a"/>' +
+          '<g fill="#2b2140">' + [[13, 17], [20, 19], [27, 17], [16, 22], [24, 22]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx=".9" ry="1.5"/>`).join("") + '</g>' +
+          '<path d="M10 15.5c2 3 4 5 7 6" stroke="#fff" stroke-width="1.5" fill="none" opacity=".5" stroke-linecap="round"/>')),
+        schoko: stein("Picknickkorb", "Picknickkörbe", SVG(
+          '<path d="M10 17c0-9 20-9 20 0" stroke="#8a5424" stroke-width="2.6" fill="none"/>' +
+          '<path d="M7 15l5 6h16l5-6z" fill="#fff"/><path d="M9 15h4l2 3h-4zM17 15h4l1 3h-4zM25 15h4l-1 3h-4z" fill="#e5383b"/>' +
+          '<path d="M5 18h30l-3.5 17h-23z" fill="#c4874a" stroke="#8a5424" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="M7 23.5h26M8 29h24M13 18l1 17M20 18v17M27 18l-1 17" stroke="#8a5424" stroke-width="1.1" opacity=".75"/>')),
+        blume: stein("Schmetterling", "Schmetterlinge", SVG(
+          '<g stroke="#7c45c4" stroke-width="1.3"><ellipse cx="11" cy="14" rx="8" ry="9" fill="#b57cf0"/><ellipse cx="29" cy="14" rx="8" ry="9" fill="#b57cf0"/>' +
+          '<ellipse cx="12.5" cy="28" rx="6" ry="6.5" fill="#d8b4fe"/><ellipse cx="27.5" cy="28" rx="6" ry="6.5" fill="#d8b4fe"/></g>' +
+          '<circle cx="11" cy="13" r="3" fill="#ffe066"/><circle cx="29" cy="13" r="3" fill="#ffe066"/>' +
+          '<rect x="18.3" y="9" width="3.4" height="25" rx="1.7" fill="#3b2a70"/><path d="M19 9c-1-4-3-6-5-7M21 9c1-4 3-6 5-7" stroke="#3b2a70" stroke-width="1.2" fill="none" stroke-linecap="round"/>')),
+      } },
+
+    { name: "Seeschätze", ansage: "Platsch! Eine Welle schwappt über das Spielfeld: Jetzt schwimmen Fische, Enten, Muscheln und Schildkröten herum!",
+      steine: {
+        smarties: stein("Fisch", "Fische", SVG(
+          '<path d="M29 20l9-8v16z" fill="#ff8a3d" stroke="#d9650a" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<ellipse cx="17" cy="20" rx="14" ry="10" fill="#ff8a3d" stroke="#d9650a" stroke-width="1.5"/>' +
+          '<path d="M15 10.5c3 2 4 6 3 9.5M21 11c2.5 2.5 3 6 2 9" stroke="#fff" stroke-width="1.8" fill="none" opacity=".75"/>' +
+          '<circle cx="9" cy="18" r="2.4" fill="#fff"/><circle cx="8.6" cy="18" r="1.4" fill="#2b2140"/>' +
+          '<path d="M5 23c1.5 1 3 1 4 0" stroke="#2b2140" stroke-width="1.1" fill="none" stroke-linecap="round"/>')),
+        stern: stein("Badeente", "Badeenten", SVG(
+          '<path d="M5 24c0-4 4-6 8-5 3 1 6 1 9-1 4-2 9 0 11 3 3 5-1 13-11 13H14C8 34 5 30 5 24z" fill="#ffd93b" stroke="#e0a800" stroke-width="1.5"/>' +
+          '<circle cx="14" cy="13" r="8" fill="#ffd93b" stroke="#e0a800" stroke-width="1.5"/>' +
+          '<path d="M5 14c-3 0-4 1.5-3 2.5 1.5 1.5 4 1 6 0z" fill="#ff8a1f" stroke="#d9650a" stroke-width="1"/>' +
+          '<circle cx="12" cy="11" r="1.7" fill="#2b2140"/><circle cx="12.5" cy="10.4" r=".6" fill="#fff"/>' +
+          '<path d="M19 25c3 2 7 2 10-1" stroke="#e0a800" stroke-width="1.5" fill="none" stroke-linecap="round"/>' + GLANZ(17, 9))),
+        mond: stein("Segelboot", "Segelboote", SVG(
+          '<path d="M19 4v22" stroke="#6b4a2b" stroke-width="1.8"/>' +
+          '<path d="M20 5l12 19H20z" fill="#fff" stroke="#9fb7d6" stroke-width="1.2"/><path d="M18 9L8 24h10z" fill="#9fd4ff" stroke="#5aa9e6" stroke-width="1.2"/>' +
+          '<path d="M5 26h30l-5 8H10z" fill="#3a8fd6" stroke="#2b6cb0" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<path d="M2 37c3-2 5-2 8 0s5 2 8 0 5-2 8 0 5 2 8 0 4-2 5-1" stroke="#7cc7ff" stroke-width="1.8" fill="none" stroke-linecap="round"/>')),
+        herz: stein("Muschel", "Muscheln", SVG(
+          '<path d="M20 35 5 18c0-8 6.5-13.5 15-13.5S35 10 35 18z" fill="#ff9fcf" stroke="#e05d9e" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="M20 35 9 9M20 35 14 6M20 35V5M20 35l6-29M20 35l11-26" stroke="#e05d9e" stroke-width="1.2" opacity=".8"/>' +
+          '<path d="M16 34h8l-1 3.5h-6z" fill="#ff7eb9" stroke="#e05d9e" stroke-width="1"/>' + GLANZ(12, 12))),
+        schoko: stein("Schildkröte", "Schildkröten", SVG(
+          '<g fill="#7cc242" stroke="#4e8a26" stroke-width="1.2"><circle cx="34" cy="23" r="4.2"/><ellipse cx="10" cy="31" rx="3.5" ry="2.6"/><ellipse cx="29" cy="31" rx="3.5" ry="2.6"/><path d="M4 26l-3 1 3 1.5z"/></g>' +
+          '<path d="M4 27a15.5 14 0 0 1 31 0z" fill="#8a5a2b" stroke="#5c3a17" stroke-width="1.5"/>' +
+          '<path d="M14 27l2-7h7l2 7M16 20l-3-5M23 20l3-5M10 27l3-6M29 27l-3-6" stroke="#c4874a" stroke-width="1.4" fill="none"/>' +
+          '<circle cx="35.5" cy="22" r="1" fill="#2b2140"/>')),
+        blume: stein("Seestern", "Seesterne", SVG(
+          '<path d="M20 3c2 0 3 7 4.5 9.5S35 13 35.5 15s-6 5.5-7 8.5 3 10 1.5 11.5-7.5-4-10-4-8.5 5.5-10 4 2.5-8.5 1.5-11.5S4 17 4.5 15s8.5-.5 11-2.5S18 3 20 3z" fill="#b57cf0" stroke="#7c45c4" stroke-width="1.5" stroke-linejoin="round"/>' +
+          PERLEN([[20, 9, "#f0e0ff"], [20, 14, "#f0e0ff"], [29, 16, "#f0e0ff"], [11, 16, "#f0e0ff"], [25, 27, "#f0e0ff"], [15, 27, "#f0e0ff"], [20, 20, "#f0e0ff"]]))),
+      } },
+
+    { name: "Hühnerhof", ansage: "Gack-gack! Jetzt wuseln Küken, Eier, Schweinchen und Kürbisse über das Spielfeld!",
+      steine: {
+        smarties: stein("Kürbis", "Kürbisse", SVG(
+          '<path d="M20 9c0-3 1-5 3-6" stroke="#23863a" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+          '<g fill="#ff8a1f" stroke="#d9650a" stroke-width="1.3"><ellipse cx="11" cy="23" rx="8" ry="12"/><ellipse cx="29" cy="23" rx="8" ry="12"/><ellipse cx="20" cy="23" rx="8" ry="13"/></g>' +
+          '<path d="M21 9c4-3 9-2 10 1-4 2-7 1-10-1z" fill="#38b24a"/>' + GLANZ(15, 15))),
+        stern: stein("Küken", "Küken", SVG(
+          '<path d="M14 35v3M24 35v3M12 38h4M22 38h4" stroke="#ff8a1f" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<circle cx="20" cy="22" r="13.5" fill="#ffd93b" stroke="#e0a800" stroke-width="1.5"/>' +
+          '<path d="M18 8.5c0-3 2-4.5 3-4.5-.5 1.5 0 3 1 4" stroke="#e0a800" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+          AUGEN(15.5, 24.5, 19) + '<path d="M17.5 23l2.5 3 2.5-3z" fill="#ff8a1f" stroke="#d9650a" stroke-width=".8" stroke-linejoin="round"/>' +
+          '<path d="M8 25c2 3 5 3 6 1" stroke="#e0a800" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="12" cy="22.5" r="1.6" fill="#ffb3cf"/><circle cx="28" cy="22.5" r="1.6" fill="#ffb3cf"/>')),
+        mond: stein("Ei", "Eier", SVG(
+          '<path d="M20 3c-7.5 0-12.5 11.5-12.5 20 0 7.5 5.5 13.5 12.5 13.5S32.5 30.5 32.5 23C32.5 14.5 27.5 3 20 3z" fill="#cfe8ff" stroke="#7fb2e3" stroke-width="1.5"/>' +
+          PERLEN([[16, 14, "#7fb2e3"], [24, 18, "#7fb2e3"], [14, 25, "#7fb2e3"], [22, 29, "#7fb2e3"], [27, 25, "#7fb2e3"], [19, 21, "#7fb2e3"]]) + GLANZ(14.5, 11))),
+        herz: stein("Schweinchen", "Schweinchen", SVG(
+          '<path d="M8 12l-2-8 8 4zM32 12l2-8-8 4z" fill="#ff9fc2" stroke="#e57aa5" stroke-width="1.2" stroke-linejoin="round"/>' +
+          '<circle cx="20" cy="21" r="14.5" fill="#ffb3cf" stroke="#e57aa5" stroke-width="1.5"/>' +
+          '<ellipse cx="20" cy="26" rx="6.5" ry="4.8" fill="#ff8fb8" stroke="#e57aa5" stroke-width="1.2"/>' +
+          '<ellipse cx="17.7" cy="26" rx="1.2" ry="1.7" fill="#b84d7a"/><ellipse cx="22.3" cy="26" rx="1.2" ry="1.7" fill="#b84d7a"/>' +
+          AUGEN(14.5, 25.5, 17.5))),
+        schoko: stein("Nest", "Nester", SVG(
+          '<ellipse cx="14.5" cy="17" rx="5" ry="6.5" fill="#fff8ec" stroke="#d9c4a0" stroke-width="1.2"/><ellipse cx="25" cy="16" rx="5" ry="6.5" fill="#fff8ec" stroke="#d9c4a0" stroke-width="1.2"/>' +
+          '<path d="M3 19c0 9 7.5 16 17 16s17-7 17-16c-4 3-10 4-17 4S7 22 3 19z" fill="#a0612b" stroke="#6b3d16" stroke-width="1.5"/>' +
+          '<path d="M6 23c6 4 22 4 28 0M8 28c5 3 19 3 24 0M5 20l6 6M35 20l-6 6M14 24l3 8M26 24l-3 8" stroke="#d9a066" stroke-width="1.3" fill="none" stroke-linecap="round"/>')),
+        blume: stein("Feder", "Federn", SVG(
+          '<path d="M31 4C20 6 10 16 8 31c8-2 20-9 23-27z" fill="#b57cf0" stroke="#7c45c4" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="M31 4C24 13 15 24 5 36" stroke="#5b2a9a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+          '<path d="M25 12l-6-1M22 16l-7-.5M19 20l-6 0M16 24.5l-5 .5M24 13l3 5M21 17l3 5.5M18 21l2.5 5" stroke="#e5c8ff" stroke-width="1.1" stroke-linecap="round"/>')),
+      } },
+
+    { name: "Weihnachten", ansage: "Es schneit! Biskotis Programm ist ganz in Weihnachtsstimmung: Jetzt gibt es Zuckerstangen, Geschenke, Zimtsterne und Schneeflocken!",
+      steine: {
+        smarties: stein("Geschenk", "Geschenke", SVG(
+          '<rect x="5" y="15" width="30" height="21" rx="3" fill="#ff6b3d" stroke="#d9481a" stroke-width="1.5"/>' +
+          '<rect x="3.5" y="11" width="33" height="7" rx="2.5" fill="#ff8a5c" stroke="#d9481a" stroke-width="1.5"/>' +
+          '<rect x="17.5" y="11" width="5" height="25" fill="#ffd43b"/>' +
+          '<path d="M20 11c-4-6-11-6-10-2 1 3 6 3 10 2zM20 11c4-6 11-6 10-2-1 3-6 3-10 2z" fill="#ffd43b" stroke="#e0a000" stroke-width="1.2"/>' +
+          PERLEN([[10, 24, "#fff"], [29, 28, "#fff"], [12, 31, "#fff"], [28, 21, "#fff"]]))),
+        stern: stein("Zimtstern", "Zimtsterne", SVG(
+          '<path d="M20 2.5l5 10.6 11.5 1.4-8.5 8 2.2 11.5L20 28.4 9.8 34l2.2-11.5-8.5-8 11.5-1.4z" fill="#b7793d" stroke="#8a5424" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="M20 6.5l3.8 8 8.6 1-6.4 6 1.7 8.6L20 25.8l-7.7 4.3 1.7-8.6-6.4-6 8.6-1z" fill="#fffaf0"/>' +
+          PERLEN([[20, 13, "#d9b48a"], [16, 18, "#d9b48a"], [24, 18, "#d9b48a"], [20, 21, "#d9b48a"]]))),
+        mond: stein("Schneeflocke", "Schneeflocken", SVG(
+          '<g stroke="#5aa9e6" stroke-width="5" stroke-linecap="round"><path d="M20 3v34M5.3 11.5l29.4 17M5.3 28.5l29.4-17"/></g>' +
+          '<g stroke="#cfeaff" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M20 3v34M5.3 11.5l29.4 17M5.3 28.5l29.4-17"/>' +
+          [0, 60, 120, 180, 240, 300].map(w => `<path d="M16 7.5l4 4 4-4" transform="rotate(${w} 20 20)"/>`).join("") + '</g>' +
+          '<circle cx="20" cy="20" r="3.5" fill="#fff" stroke="#5aa9e6" stroke-width="1.2"/>')),
+        herz: stein("Zuckerstange", "Zuckerstangen", SVG(
+          '<path d="M25 37V13a6.5 6.5 0 0 0-13 0v2" stroke="#c81e45" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+          '<path d="M25 37V13a6.5 6.5 0 0 0-13 0v2" stroke="#fff" stroke-width="6.5" fill="none" stroke-linecap="round"/>' +
+          '<path d="M25 37V13a6.5 6.5 0 0 0-13 0v2" stroke="#ff3355" stroke-width="6.5" fill="none" stroke-dasharray="3.5 3.5"/>' +
+          '<path d="M14 11a5 5 0 0 1 5-3" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8" stroke-linecap="round"/>')),
+        schoko: stein("Lebkuchenmann", "Lebkuchenmänner", SVG(
+          '<path d="M20 2.5a6 6 0 0 1 4.6 9.9C28 13 33 14 34.5 15.5c1.5 2-.5 4-2.5 3.5l-6-1.5 1 6 4.5 9.5c1 2.5-2 4-3.5 2.5L20 28l-8 7.5c-1.5 1.5-4.5 0-3.5-2.5L13 23.5l1-6-6 1.5c-2 .5-4-1.5-2.5-3.5C7 14 12 13 15.4 12.4A6 6 0 0 1 20 2.5z" fill="#b7793d" stroke="#8a5424" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<circle cx="17.8" cy="7.5" r="1.1" fill="#2b2140"/><circle cx="22.2" cy="7.5" r="1.1" fill="#2b2140"/>' +
+          '<path d="M17.5 10.3c1.5 1.2 3.5 1.2 5 0M8 16.5l3 .3M29 16.8l3-.3M11 32l2.5-2M29 32l-2.5-2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="20" cy="16.5" r="1.4" fill="#ff3355"/><circle cx="20" cy="21" r="1.4" fill="#2fb344"/><circle cx="20" cy="25.5" r="1.4" fill="#ff3355"/>')),
+        blume: stein("Christbaumkugel", "Christbaumkugeln", SVG(
+          '<path d="M20 2v4" stroke="#c9a227" stroke-width="1.5"/><rect x="16" y="5.5" width="8" height="5" rx="1.2" fill="#ffd43b" stroke="#c9a227" stroke-width="1"/>' +
+          '<circle cx="20" cy="24" r="13.5" fill="#a855f7" stroke="#7c3aed" stroke-width="1.5"/>' +
+          '<path d="M7.5 22c4 3 8.5-3 12.5 0s8.5-3 12.5 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+          PERLEN([[12, 28, "#ffe066"], [20, 30, "#ffe066"], [28, 28, "#ffe066"], [20, 16, "#fff"]]) + GLANZ(13.5, 17))),
+      } },
+  ];
+  // Gäste zwischen den Keksen (Tea, 20.12.2026): Die Kekse bleiben. Alle 10 Runden ersetzen 1 oder 2 neue Teile
+  // je eine Kekssorte (nie den Lieblingskeks des Kapitels). Ein Gast nimmt den Platz mit der passenden Farbe ein.
+  const RUNDEN_PRO_GAST = 10;
+  function gaesteFuer(nr, sorten, lieblings) {
+    const block = Math.floor((nr - 1) / RUNDEN_PRO_GAST);
+    if (block === 0) return {};                                  // die ersten 10 Runden: nur Kekse
+    const zufall = zufallMitStart(block * 104729 + 7);
+    const anzahl = block % 2 === 1 ? 1 : 2;
+    const plaetze = sorten.filter(s => s !== lieblings);
+    const gaeste = {};
+    for (let n = 0; n < anzahl; n++) {
+      const platz = plaetze.splice(Math.floor(zufall() * plaetze.length), 1)[0];
+      gaeste[platz] = 1 + Math.floor(zufall() * (THEMEN.length - 1));   // Gast aus einem der 7 neuen Themen
+    }
+    return gaeste;
+  }
+
   // Die Köpfe der Figuren
   const FIGUREN = {
     kiki: { name: "Kiki", bild: "kiki.webp" }, mick: { name: "Mick", bild: "mick.webp" },
@@ -388,7 +651,7 @@
   const KAPITEL = [
     {
       titel: "Biskotis Backprogramm", bilder: ["biskoti"], szene: "bibliothek.webp", sprecher: "biskoti", lieblingskeks: "smarties",
-      text: "In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit dabei ist Biskoti, ihr kleiner Roboter mit Kopfhörern und Lorbeerkranz. Für die Lernpause wollte er Kekse backen – aber nach seinem Update spielt sein Backprogramm verrückt! Überall purzeln Kekse mit bunten Streuseln durcheinander. Kiki liebt die mit Smarties am meisten.",
+      text: "In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit dabei ist Biskoti, ihr kleiner Roboter mit Kopfhörern und Lorbeerkranz. Für die Lernpause wollte er Kekse backen – aber nach seinem Update spielt sein Backprogramm verrückt! Überall purzeln Kekse mit bunten Streuseln durcheinander. Kiki liebt die mit Smarties am meisten. Und alle zehn Runden schmuggelt das verrückte Programm ein, zwei neue Sachen zwischen die Kekse!",
     },
     {
       titel: "Micks Sternenplan", bilder: ["mick", "joti"], szene: "kueche.webp", sprecher: "mick", lieblingskeks: "stern",
@@ -449,7 +712,7 @@
     if (art === "glasur" && kap === 0) art = "zwei";   // Zuckerguss erst ab Kapitel 2
     if (i === 0) art = "lieblings";                    // jedes Kapitel startet mit dem Lieblingskeks
 
-    const r = { nr, kap, sorten, glasur: null, dosen: null, zuege: 30 };   // jede Runde: 30 Züge
+    const r = { nr, kap, sorten, gaeste: gaesteFuer(nr, sorten, lieblings), glasur: null, dosen: null, zuege: 30 };   // jede Runde: 30 Züge
     if (art === "lieblings" || art === "sorte") {
       const typ = art === "lieblings" ? lieblings : wahl();
       r.ziel = { art: "sammeln", typen: { [typ]: 15 + Math.round(d * 15) + (i % 3) } };
@@ -508,11 +771,12 @@
 
   const warte = (ms) => new Promise(r => setTimeout(r, ms));
   const zufallsTyp = () => runde.sorten[Math.floor(Math.random() * runde.sorten.length)];
-  const symbol = (id) => SYMBOLE.find(s => s.id === id);
+  // Stein einer Runde: Keks oder Gast (ohne Angabe: die laufende Runde)
+  const symbol = (id, r = runde) => (r && r.gaeste && r.gaeste[id] ? THEMEN[r.gaeste[id]].steine[id] : SYMBOLE.find(s => s.id === id));
   const zufaelligAus = (liste) => liste[Math.floor(Math.random() * liste.length)];
 
-  function symbolHTML(id, klasse = "symbol") {
-    const s = symbol(id);
+  function symbolHTML(id, klasse = "symbol", r) {
+    const s = symbol(id, r);
     return `<div class="${klasse} keks" role="img" aria-label="${s.name}">${s.svg}</div>`;
   }
 
@@ -700,16 +964,15 @@
 
   // Gibt es noch einen Tausch, der eine Reihe ergibt?
   function findeMoeglichenZug() {
-    // Spezial-Steine kann man immer mit einem Nachbarn tauschen (aber nicht mit einer Keksdose)
+    // Spezial-Steine kann man immer mit einem Nachbarn tauschen
     for (let z = 0; z < N; z++) for (let s = 0; s < N; s++)
       if (raster[z][s].spezial) for (const [dz, ds] of NACHBARN)
-        if (imFeld(z + dz, s + ds) && !raster[z + dz][s + ds].dose) return [[z, s], [z + dz, s + ds]];
+        if (imFeld(z + dz, s + ds)) return [[z, s], [z + dz, s + ds]];
     const t = typenRaster();
     for (let z = 0; z < N; z++) for (let s = 0; s < N; s++) {
       for (const [dz, ds] of [[0,1],[1,0]]) {
         const z2 = z + dz, s2 = s + ds;
         if (z2 >= N || s2 >= N) continue;
-        if (raster[z][s].dose || raster[z2][s2].dose) continue;
         [t[z][s], t[z2][s2]] = [t[z2][s2], t[z][s]];
         const treffer = findeReihen(t).alle.size > 0;
         [t[z][s], t[z2][s2]] = [t[z2][s2], t[z][s]];
@@ -722,13 +985,7 @@
   // ---------- 8. Tauschen ----------
   async function tausche(a, b) {
     const [z1, s1] = a, [z2, s2] = b;
-    // Keksdosen lassen sich nicht verschieben: kurz wackeln und nichts tun
-    const dose = [raster[z1][s1], raster[z2][s2]].find(st => st.dose);
-    if (dose) {
-      dose.el.classList.remove("tipp"); void dose.el.offsetWidth; dose.el.classList.add("tipp");
-      dose.el.addEventListener("animationend", () => dose.el.classList.remove("tipp"), { once: true });
-      return;
-    }
+    // Keksdosen lassen sich wie Kekse verschieben (Tea, 20.12.2026)
     beschaeftigt = true;
     [raster[z1][s1], raster[z2][s2]] = [raster[z2][s2], raster[z1][s1]];
     setzeStein(raster[z1][s1].el, z1, s1); setzeStein(raster[z2][s2].el, z2, s2);
@@ -740,7 +997,8 @@
       zuege--;
       const weg = new Set([z1 + "," + s1, z2 + "," + s2]);
       const beideTorten = A.spezial === "torte" && B.spezial === "torte";
-      const sorte = A.spezial === "torte" ? B.typ : A.typ;
+      const andere = A.spezial === "torte" ? B : A;
+      const sorte = andere.dose ? haeufigsteSorte() : andere.typ;   // Torte mit Dose getauscht: die häufigste Sorte verschwindet
       for (let z = 0; z < N; z++) for (let s = 0; s < N; s++)
         if (beideTorten || raster[z][s].typ === sorte) weg.add(z + "," + s);
       (A.spezial === "torte" ? A : B).ausgeloest = true;
@@ -996,7 +1254,7 @@
 
   function zielText(r) {
     const z = r.ziel, teile = [];
-    if (z.art === "sammeln") teile.push("sammle " + Object.entries(z.typen).map(([typ, n]) => `${n} ${symbol(typ).mehrzahl}`).join(" und "));
+    if (z.art === "sammeln") teile.push("sammle " + Object.entries(z.typen).map(([typ, n]) => `${n} ${symbol(typ, r).mehrzahl}`).join(" und "));
     if (z.art === "punkte") teile.push(`hol ${z.punkte} Punkte`);
     if (z.glasur) teile.push(`entferne den rosa Zuckerguss von ${z.glasur} Feldern`);
     if (z.dosen) teile.push(`öffne ${z.dosen} Keksdosen`);
@@ -1030,7 +1288,11 @@
     g.hidden = false;
   }
 
-  function zeigeFenster({ titel, text, bilder = [], ziel = "", szene = "", hoch = false, sterne = null, knopf, aktion, knopf2, aktion2 }) {
+  function zeigeFenster({ titel, text, bilder = [], ziel = "", szene = "", hoch = false, steine = null, sterne = null, knopf, aktion, knopf2, aktion2 }) {
+    // steine = eine Runde: zeigt die Steine ihres Themas
+    const steineEl = document.getElementById("fenster-steine");
+    steineEl.hidden = !steine;
+    if (steine) steineEl.innerHTML = steine.sorten.map(id => symbolHTML(id, "symbol", steine)).join("");
     const szeneEl = document.getElementById("fenster-szene");
     szeneEl.classList.toggle("hoch", !!hoch);   // quadratische Bilder etwas höher zeigen, damit keine Köpfe abgeschnitten werden
     szeneEl.hidden = !szene;
@@ -1108,6 +1370,12 @@
     if ((nr - 1) % RUNDEN_PRO_KAPITEL === 0) {
       const k = KAPITEL[r.kap];
       zeigeFenster({ titel: `Kapitel ${r.kap + 1}: ${k.titel}`, text: k.text, bilder: k.bilder, szene: k.szene, hoch: k.hoch,
+                     steine: r, ziel: zielText(r), knopf: "Los geht's!", aktion: los });
+    } else if ((nr - 1) % RUNDEN_PRO_GAST === 0 && Object.keys(r.gaeste).length) {
+      // Neue Gäste: Biskoti zeigt, was sich jetzt zwischen die Kekse geschmuggelt hat
+      const namen = Object.keys(r.gaeste).map(id => symbol(id, r).mehrzahl);
+      zeigeFenster({ titel: "Neue Gäste bei den Keksen!", bilder: ["biskoti"], steine: r,
+                     text: `Biskotis Backprogramm hat sich wieder verhaspelt! Zwischen die Kekse haben sich ${namen.join(" und ")} geschmuggelt.`,
                      ziel: zielText(r), knopf: "Los geht's!", aktion: los });
     } else los();
   }
@@ -1115,7 +1383,7 @@
   // Taucht ein neues Hindernis zum ersten Mal auf, erklärt Biskoti es kurz (nur einmal)
   const NEUES = [
     { id: "dosen", gibt: r => r.ziel.dosen > 0, titel: "Neu: Keksdosen!",
-      text: "Biskoti hat Kekse in blaue Dosen gepackt. Die Dosen kann man nicht verschieben. Räum direkt daneben Kekse ab – dann springt der Deckel auf! Muffins, Cupcakes und Torten helfen auch." },
+      text: "Biskoti hat Kekse in blaue Dosen gepackt. Du kannst die Dosen wie Kekse verschieben. Räum direkt daneben Kekse ab – dann springt der Deckel auf! Muffins, Cupcakes und Torten helfen auch." },
     { id: "dosen2", gibt: r => r.dosen && r.dosen.flat().includes(2), titel: "Dosen mit Schleife!",
       text: "Manche Keksdosen haben jetzt eine rosa Schleife. Beim ersten Treffer geht die Schleife ab, beim zweiten die Dose auf." },
     { id: "dick", gibt: r => r.glasur && r.glasur.flat().includes(2), titel: "Dicker Zuckerguss!",

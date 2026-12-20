@@ -29,13 +29,13 @@ In der Stadtbibliothek lernen Kiki, Mick und Joti jeden Nachmittag zusammen. Mit
 | 7. Im Hühnerhof | Hühnerhof | Blumenkeks |
 | 8. Weihnachten mit Tea | unterm Tannenbaum | Sternkeks |
 
-Jede Runde hat **30 Züge**. Die Ziele wechseln: Kekse einer Sorte sammeln, zwei Sorten sammeln, Punkte holen oder (ab Kapitel 2) rosa Zuckerguss entfernen. Die Runden werden langsam schwieriger, die Kapitel 6 bis 8 sind noch etwas kniffliger.
+Jede Runde hat **30 Züge**. Alle 10 Runden mischen sich 1 oder 2 neue Gäste zwischen die Kekse (z. B. Orange, Küken, Würfel, Zuckerstange). Die Ziele wechseln: Kekse einer Sorte sammeln, zwei Sorten sammeln, Punkte holen oder (ab Kapitel 2) rosa Zuckerguss entfernen. Die Runden werden langsam schwieriger, die Kapitel 6 bis 8 sind noch etwas kniffliger.
 
 ## Hindernisse
 
 | Hindernis | Ab wann | So wird man es los |
 |---|---|---|
-| 🥫 **Keksdose** | ab Runde 3 | Kekse direkt daneben abräumen oder mit einem Spezial-Stein treffen. Dosen lassen sich nicht verschieben. |
+| 🥫 **Keksdose** | ab Runde 3 | Kekse direkt daneben abräumen oder mit einem Spezial-Stein treffen. Dosen lassen sich wie Kekse verschieben. |
 | 🎀 **Keksdose mit Schleife** | ab Kapitel 2 | braucht 2 Treffer: erst geht die Schleife ab, dann die Dose auf |
 | **Rosa Zuckerguss** | ab Kapitel 2 | auf dem Feld Kekse abräumen |
 | **Dicker Zuckerguss** (dunkelrosa, gestreift) | ab Kapitel 3 | braucht 2 Treffer auf demselben Feld |
