@@ -145,6 +145,21 @@
     box-shadow: inset 0 -4px 0 rgba(150, 20, 80, .45);
   }
   .glasur.weg { transform: scale(1.4); opacity: 0; }
+  /* Eiskristalle im Weihnachtskapitel (Tea, 20.12.2026): wie Zuckerguss, nur aus Eis */
+  .glasur.eis::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' fill='none' opacity='.9'%3E%3Cpath d='M20 6v28M7.9 13l24.2 14M7.9 27l24.2-14M16 9l4 4 4-4M16 31l4-4 4 4'/%3E%3C/g%3E%3C/svg%3E") center / 70% no-repeat,
+                radial-gradient(circle at 28% 22%, rgba(255,255,255,.95) 0 9%, transparent 10%),
+                linear-gradient(160deg, rgba(220,244,255,.95), rgba(120,190,240,.9));
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.7), inset 0 -3px 0 rgba(40,110,180,.35);
+  }
+  .glasur.eis.dick::before {   /* dickes Eis: 2 Treffer nötig */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' fill='none' opacity='.9'%3E%3Cpath d='M20 6v28M7.9 13l24.2 14M7.9 27l24.2-14M16 9l4 4 4-4M16 31l4-4 4 4'/%3E%3C/g%3E%3C/svg%3E") center / 70% no-repeat,
+                radial-gradient(circle at 28% 22%, rgba(255,255,255,.95) 0 9%, transparent 10%),
+                repeating-linear-gradient(135deg, rgba(255,255,255,.4) 0 3px, transparent 3px 9px),
+                linear-gradient(160deg, #9fd8ff, #3d8fd6);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.7), inset 0 -4px 0 rgba(20,70,140,.45);
+  }
+  .glasur-mini.eis { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' fill='none' opacity='.9'%3E%3Cpath d='M20 6v28M7.9 13l24.2 14M7.9 27l24.2-14M16 9l4 4 4-4M16 31l4-4 4 4'/%3E%3C/g%3E%3C/svg%3E") center / 80% no-repeat, linear-gradient(160deg, #dcf4ff, #78bef0); }
   .stein {
     position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; padding: 3px; cursor: pointer; z-index: 1;
     /* Flüssig: Bewegung nur über transform (die Grafikkarte schiebt, nichts wird neu berechnet) */
@@ -730,13 +745,18 @@
     } else {
       // Zuckerguss-Runde: viele Felder, ab Kapitel 3 auch dicker Guss (2 Treffer)
       r.ziel = { art: "glasur" };
-      r.glasur = muster(zufall, 14 + 2 * Math.round(d * 9), kap >= 2 ? .2 + d * .4 : 0, null, 0);
+      r.glasur = muster(zufall, 14 + 2 * Math.round(d * 9), kap >= 2 ? .2 + d * .4 : 0, null, 0, true);
     }
     // Extra-Zuckerguss in manchen anderen Runden – in Kapitel 1 ab Runde 11 nur ein bisschen (4 oder 5 Felder, Tea 20.12.)
     if (!r.glasur && kap >= 1 && i % 3 === 0)
-      r.glasur = muster(zufall, 4 + 2 * Math.round(d * 4), kap >= 3 ? .3 : 0, null, 0);
+      r.glasur = muster(zufall, 4 + 2 * Math.round(d * 4), kap >= 3 ? .3 : 0, null, 0, true);
     else if (!r.glasur && kap === 0 && i >= 10 && i % 3 === 0)
-      r.glasur = muster(zufall, 4 + (i % 2), 0, null, 0);
+      r.glasur = muster(zufall, 4 + (i % 2), 0, null, 0, true);
+    // Weihnachtskapitel: in jeder zweiten Runde Eiskristalle statt Zuckerguss (Tea: „so 'ne Besonderheit“)
+    if (kap === KAPITEL.length - 1 && i % 2 === 0) {
+      r.eis = true;
+      if (!r.glasur) r.glasur = muster(zufall, 4 + 2 * (i % 4 === 0 ? 1 : 0), .3, null, 0, true);
+    }
     // Keksdosen ab Runde 3 in den meisten Runden – ab Kapitel 2 auch mit Schleife (2 Treffer)
     if (nr >= 3 && i % 4 !== 1)
       r.dosen = muster(zufall, 2 + 2 * Math.round(d * 4), kap >= 1 ? .25 + d * .5 : 0, r.glasur, 2);
@@ -749,11 +769,15 @@
 
   // Wählt "anzahl" Felder spiegelgleich (links und rechts) aus.
   // Wert 1 = ein Treffer nötig, 2 = zwei Treffer (Anteil "dick"). Felder in "besetzt" bleiben frei.
-  function muster(zufall, anzahl, dick, besetzt, abZeile) {
+  // mitte = true: nicht an den Rand, damit man gut Reihen darauf bilden kann (Tea, 20.12.2026).
+  // Erst wenn die Mitte voll ist (sehr viele Felder), darf es auch an den Rand.
+  function muster(zufall, anzahl, dick, besetzt, abZeile, mitte = false) {
     const m = Array.from({ length: N }, () => Array(N).fill(0));
     let gesetzt = 0, versuche = 0;
     while (gesetzt < anzahl && versuche++ < 1000) {
-      const z = abZeile + Math.floor(zufall() * (N - abZeile)), s = Math.floor(zufall() * (N / 2));
+      const innen = mitte && versuche < 600;
+      const z = innen ? 1 + Math.floor(zufall() * (N - 2)) : abZeile + Math.floor(zufall() * (N - abZeile));
+      const s = innen ? 1 + Math.floor(zufall() * (N / 2 - 1)) : Math.floor(zufall() * (N / 2));
       if (m[z][s] || (besetzt && besetzt[z][s])) continue;
       m[z][s] = m[z][N - 1 - s] = zufall() < dick ? 2 : 1;
       gesetzt += 2;
@@ -880,7 +904,7 @@
         const stufe = runde.glasur ? runde.glasur[z][s] : 0;
         if (stufe) {
           const el = document.createElement("div");
-          el.className = "glasur" + (stufe > 1 ? " dick" : "");
+          el.className = "glasur" + (stufe > 1 ? " dick" : "") + (runde.eis ? " eis" : "");
           setzePosition(el, z, s);
           feldEl.appendChild(el);
           glasur[z][s] = { el, stufe };
@@ -1239,7 +1263,7 @@
       html = Object.entries(ziel.typen).map(([typ, n]) => anzeige(symbolHTML(typ, "symbol mini"), gesammelt[typ] || 0, n)).join("");
     else if (ziel.art === "punkte")
       html = anzeige("", punkte, ziel.punkte);
-    if (ziel.glasur) html += anzeige('<i class="glasur-mini"></i>', glasurWeg, ziel.glasur);
+    if (ziel.glasur) html += anzeige(`<i class="glasur-mini${runde && runde.eis ? " eis" : ""}"></i>`, glasurWeg, ziel.glasur);
     if (ziel.dosen) html += anzeige(doseHTML(1, "symbol mini"), dosenWeg, ziel.dosen);
     zielEl.innerHTML = html;
   }
@@ -1263,7 +1287,7 @@
     const z = r.ziel, teile = [];
     if (z.art === "sammeln") teile.push("sammle " + Object.entries(z.typen).map(([typ, n]) => `${n} ${symbol(typ, r).mehrzahl}`).join(" und "));
     if (z.art === "punkte") teile.push(`hol ${z.punkte} Punkte`);
-    if (z.glasur) teile.push(`entferne den rosa Zuckerguss von ${z.glasur} Feldern`);
+    if (z.glasur) teile.push(r.eis ? `knacke das Eis auf ${z.glasur} Feldern` : `entferne den rosa Zuckerguss von ${z.glasur} Feldern`);
     if (z.dosen) teile.push(`öffne ${z.dosen} Keksdosen`);
     let text = teile.length > 1 ? teile.slice(0, -1).join(", ") + " und " + teile[teile.length - 1] : teile[0];
     text = text[0].toUpperCase() + text.slice(1);
@@ -1389,13 +1413,15 @@
 
   // Taucht ein neues Hindernis zum ersten Mal auf, erklärt Biskoti es kurz (nur einmal)
   const NEUES = [
-    { id: "glasur", gibt: r => r.ziel.glasur > 0, titel: "Neu: Zuckerguss!",
+    { id: "eis", gibt: r => r.eis && r.ziel.glasur > 0, titel: "Neu: Eiskristalle!",
+      text: "Draußen ist es so kalt, dass auf ein paar Feldern Eiskristalle festgefroren sind. Bilde genau dort eine Reihe – dann knackt das Eis! Das dunkelblaue Eis ist besonders dick: Da musst du zweimal ran." },
+    { id: "glasur", gibt: r => !r.eis && r.ziel.glasur > 0, titel: "Neu: Zuckerguss!",
       text: "Biskoti hat beim Backen gekleckert: Auf ein paar Feldern klebt rosa Zuckerguss. Bilde genau dort eine Reihe – dann knackt der Guss und ist weg!" },
     { id: "dosen", gibt: r => r.ziel.dosen > 0, titel: "Neu: Keksdosen!",
       text: "Biskoti hat Kekse in blaue Dosen gepackt. Du kannst die Dosen wie Kekse verschieben. Räum direkt daneben Kekse ab – dann springt der Deckel auf! Muffins, Cupcakes und Torten helfen auch." },
     { id: "dosen2", gibt: r => r.dosen && r.dosen.flat().includes(2), titel: "Dosen mit Schleife!",
       text: "Manche Keksdosen haben jetzt eine rosa Schleife. Beim ersten Treffer geht die Schleife ab, beim zweiten die Dose auf." },
-    { id: "dick", gibt: r => r.glasur && r.glasur.flat().includes(2), titel: "Dicker Zuckerguss!",
+    { id: "dick", gibt: r => !r.eis && r.glasur && r.glasur.flat().includes(2), titel: "Dicker Zuckerguss!",
       text: "Der dunkelrosa Zuckerguss ist besonders dick. Du musst zweimal auf diesem Feld Kekse abräumen, bis er ganz weg ist." },
   ];
   function erklaereNeues(r, weiter) {
