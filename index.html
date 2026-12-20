@@ -615,6 +615,10 @@
   // Gäste zwischen den Keksen (Tea, 20.12.2026): Die Kekse bleiben. Alle 10 Runden ersetzen 1 oder 2 neue Teile
   // je eine Kekssorte (nie den Lieblingskeks des Kapitels). Ein Gast nimmt den Platz mit der passenden Farbe ein.
   const RUNDEN_PRO_GAST = 10;
+  // Nur Backsachen als Gäste (Tea: „soll immer zum Keksthema passen“). Pro Platz: aus welchen Themen der Gast kommt.
+  // smarties: Orange, Eistüte · stern: Banane, Zimtstern, Küken (Teas Liebling, einzige Ausnahme) · mond: Blaubeere, Ei · herz: Erdbeere, Apfel, Zuckerstange
+  // schoko: Brezel, Lebkuchenmann · blume: Traube (Rosinen), Pflaume
+  const BACKGAESTE = { smarties: [1, 4], stern: [1, 7, 6], mond: [1, 6], herz: [1, 2, 7], schoko: [2, 7], blume: [1, 2] };
   function gaesteFuer(nr, sorten, lieblings) {
     const block = Math.floor((nr - 1) / RUNDEN_PRO_GAST);
     if (block === 0) return {};                                  // die ersten 10 Runden: nur Kekse
@@ -624,7 +628,8 @@
     const gaeste = {};
     for (let n = 0; n < anzahl; n++) {
       const platz = plaetze.splice(Math.floor(zufall() * plaetze.length), 1)[0];
-      gaeste[platz] = 1 + Math.floor(zufall() * (THEMEN.length - 1));   // Gast aus einem der 7 neuen Themen
+      const auswahl = BACKGAESTE[platz];
+      gaeste[platz] = auswahl[Math.floor(zufall() * auswahl.length)];
     }
     return gaeste;
   }
