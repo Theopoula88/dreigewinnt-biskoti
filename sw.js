@@ -1,6 +1,6 @@
 // Service Worker: speichert das Spiel im Gerät, damit es auch ohne Internet läuft.
 // Bei jeder neuen Version die Nummer erhöhen, dann holen sich alle das Update.
-const VERSION = "keks-chaos-v11";
+const VERSION = "keks-chaos-v12";
 
 const DATEIEN = [
   "./", "index.html", "manifest.webmanifest",
