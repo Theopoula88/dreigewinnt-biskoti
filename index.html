@@ -1563,13 +1563,15 @@
     ballons: () => { steigendes("ballon", BALLONFARBEN, 22, 22); starteSchleife(); },
     herzen: () => { steigendes("herz", ["#ff4d8d", "#ff7eb9", "#b57cf0", "#ff9fcf"], 30, 14); starteSchleife(); },
     sterne: () => { fallendes("stern", ["#ffc531", "#ffe066", "#ffffff", "#ffb703"], 45, 11); starteSchleife(); },
+    luftschlangen: () => { fallendes("schlange", ["#ff4d8d", "#ffc531", "#2fb344", "#3b82f6", "#a855f7", "#3fc1d0"], 28, 16); starteSchleife(); },
+    lametta: () => { fallendes("schlange", ["#ffd54a", "#e8c25a", "#dfe6ee", "#c9d3dd"], 34, 16); starteSchleife(); },
     schnee: () => { fallendes("flocke", ["#ffffff", "#dff3ff", "#bfe6ff"], 60, 9); starteSchleife(); },
   };
   function feiern(nr, kap) {
     if (ruhig) return;
     const reihe = kap === KAPITEL.length - 1
-      ? ["konfetti", "schnee", "ballons", "sterne", "feuerwerk", "schnee"]     // Weihnachten: öfter Schnee
-      : ["konfetti", "ballons", "feuerwerk", "herzen", "konfetti", "sterne"];
+      ? ["konfetti", "schnee", "ballons", "lametta", "sterne", "feuerwerk"]     // Weihnachten: Schnee und Lametta
+      : ["konfetti", "ballons", "luftschlangen", "herzen", "feuerwerk", "sterne"];
     FEIERN[reihe[nr % reihe.length]]();
   }
 
@@ -1590,6 +1592,11 @@
       stift.beginPath();
       for (let i = 0; i < 10; i++) { const r = i % 2 ? g * .45 : g, a = i * Math.PI / 5 - Math.PI / 2; stift.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
       stift.closePath(); stift.fill();
+    } else if (t.form === "schlange") {   // geringelte Luftschlange bzw. Lametta
+      stift.strokeStyle = t.farbe; stift.lineWidth = 3; stift.lineCap = "round";
+      stift.beginPath();
+      for (let i = 0; i <= 24; i++) { const y = -g * 1.6 + i * g * 3.2 / 24; const x = Math.sin(i * .9 + t.phase * 2) * g * .35; i ? stift.lineTo(x, y) : stift.moveTo(x, y); }
+      stift.stroke();
     } else if (t.form === "flocke") {
       stift.strokeStyle = t.farbe; stift.lineWidth = 1.8; stift.lineCap = "round";
       for (let i = 0; i < 3; i++) { stift.rotate(Math.PI / 3); stift.beginPath(); stift.moveTo(-g, 0); stift.lineTo(g, 0); stift.stroke(); }
