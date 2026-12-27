@@ -384,7 +384,7 @@
       GLANZ(17, 5.5) + '</svg>' },
   ];
 
-  // ---------- Themen: Alle 10 Runden zaubert Biskotis Backprogramm andere Steine aufs Feld (Tea, 20.12.2026) ----------
+  // ---------- Themen: Alle 10 Runden bringt Biskotis Backprogramm andere Steine aufs Feld (Tea, 20.12.2026) ----------
   // Jedes Thema hat 6 Steine auf denselben Plätzen wie die Kekse (smarties, stern, mond, herz, schoko, blume),
   // damit Ziele, Spezial-Steine und Farben gleich funktionieren.
   const SVG = (inhalt) => '<svg viewBox="0 0 40 40">' + inhalt + '</svg>';
@@ -493,7 +493,7 @@
           '<circle cx="8" cy="28.5" r="2.6" fill="#7ff0ff"/><circle cx="32" cy="28.5" r="2.6" fill="#7ff0ff"/>')),
       } },
 
-    { name: "Sommer-Picknick", ansage: "Die Sonne lacht: Biskotis Programm zaubert Eis, Melonen und Limonade für das Picknick!",
+    { name: "Sommer-Picknick", ansage: "Die Sonne lacht: Biskotis Programm bringt Eis, Melonen und Limonade für das Picknick!",
       steine: {
         smarties: stein("Eistüte", "Eistüten", SVG(
           '<path d="M11.5 19h17l-8.5 19z" fill="#e8b46c" stroke="#b27028" stroke-width="1.3" stroke-linejoin="round"/>' +
@@ -1035,7 +1035,7 @@
         if (beideTorten || raster[z][s].typ === sorte) weg.add(z + "," + s);
       (A.spezial === "torte" ? A : B).ausgeloest = true;
       if (beideTorten) A.ausgeloest = B.ausgeloest = true;
-      zeigeMeldung(beideTorten ? "Doppel-Torte!!" : "Torten-Zauber!");
+      zeigeMeldung(beideTorten ? "Doppel-Torte!!" : "Torten-Spaß!");
       ton.spezial();
       await abraeumen([a, b], weg);
       pruefeEnde();
